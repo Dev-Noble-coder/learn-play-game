@@ -3,8 +3,8 @@
 A gentle 3D street game: walk around, learn Yoruba words at the market, play Ayò, answer pretend phone calls, and clear 300 go-slows.
 
 - **Play it on this computer:** run `node tools/serve.mjs`, then open http://localhost:5178
-- **Play it online:** each push to `main` puts the `game` folder on GitHub Pages. Turn it on once in the repository's
-  Settings > Pages by choosing GitHub Actions as the source. Family recordings are left out, so the online game uses the
+- **Play it online:** https://dev-noble-coder.github.io/learn-play-game/ Each push to `main` updates it (GitHub Pages, set
+  in Settings > Pages with GitHub Actions as the source). Family recordings are left out, so the online game uses the
   computer voices.
 - **Yoruba words and tone marks:** all in `game/js/words.js`, so a fluent speaker can check one file.
 - **Family voices:** double-click `Record voices.cmd` and keep the black window open. A page opens where each person
