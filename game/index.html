@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn and Play</title>
+<meta name="claude:search" content="Learn and Play is a gentle 3D game for children set on one colourful Nigerian street. The player walks around, learns Yoruba food words at a market stall, plays the seed game Ayò, answers pretend phone calls, and slides cars out of 300 traffic jams. Voices speak Yoruba, English or both. Helping each neighbour switches on string lights until the whole street glows at night. Similar to a cosy village game with a Rush Hour style puzzle and mancala.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="A colourful street in 3D"></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<header id="hud" hidden>
+  <div id="bulbs" aria-label="Neighbours to help"></div>
+  <div id="tools">
+    <button id="wordsBtn" class="round" aria-label="My words"><svg viewBox="0 0 24 24"><path d="M12 6.2C10 4.7 7 4.2 3.5 4.5v13.6c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.500C17 4.200 14 4.700 12 6.200Zm0 0v13.600"/></svg><b id="wordCount">0</b></button>
+    <button id="phoneBtn" class="round" aria-label="Phone"><svg viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg></button>
+    <button id="setBtn" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  </div>
+</header>
+
+<div id="job" hidden><span id="jobText"></span><button id="jobStop">Stop</button></div>
+
+<div id="ring" hidden role="alertdialog" aria-label="Phone call">
+  <img id="ringFace" alt=""><p><b id="ringName"></b>is calling you</p>
+  <button id="pickUp">Pick up</button><button id="later" class="plain">Later</button>
+</div>
+
+<div id="near" hidden><button id="talkBtn">Talk</button></div>
+
+<section id="panel" hidden aria-live="polite">
+  <img id="face" alt="" hidden>
+  <p id="who"></p>
+  <div id="say"><button id="hear" class="round" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg></button><p id="yo" lang="yo"></p></div>
+  <p id="en"></p>
+  <div id="btns"></div>
+</section>
+
+<div id="banner" hidden><p id="bYo" lang="yo"></p><p id="bEn"></p></div>
+
+<section id="book" class="over" hidden aria-label="My words">
+  <div class="sheet">
+    <h2>My words</h2>
+    <p id="bookNote"></p>
+    <ul id="bookList"></ul>
+    <div class="row"><button id="bookClose">Back to the street</button></div>
+  </div>
+</section>
+
+<section id="phone" class="over" hidden aria-label="Phone">
+  <div class="sheet handset">
+    <h2>Who do you want to call?</h2>
+    <ul id="contacts"></ul>
+    <p>This is a pretend phone. It only calls people in the game.</p>
+    <button id="phoneClose">Put it away</button>
+  </div>
+</section>
+
+<section id="levels" class="over" hidden aria-label="Choose a puzzle">
+  <div class="sheet">
+    <h2>Choose a go-slow</h2>
+    <div id="areas"></div>
+    <p id="areaNote"></p>
+    <div id="grid"></div>
+    <div class="row"><button id="levelsClose">Close</button><button id="surprise" class="plain">Surprise me</button></div>
+  </div>
+</section>
+
+<section id="settings" class="over" hidden aria-label="Settings">
+  <div class="sheet">
+    <h2>Settings</h2>
+    <h3 id="hearL">Voices speak in</h3>
+    <div id="hearPick" class="pick" role="radiogroup" aria-labelledby="hearL"><button role="radio" data-v="both">Yoruba and English</button><button role="radio" data-v="yo">Yoruba only</button><button role="radio" data-v="en">English only</button></div>
+    <div id="accentPart" hidden><h3 id="accentL">English accent from</h3>
+    <div id="accentPick" class="pick" role="radiogroup" aria-labelledby="accentL"></div></div>
+    <h3>Sound</h3>
+    <label class="line"><span>All sound</span><input type="checkbox" id="soundOn"></label>
+    <label class="line"><span>Voices</span><input type="range" id="voiceVol" min="0" max="100"></label>
+    <label class="line"><span>Music</span><input type="range" id="musicVol" min="0" max="100"></label>
+    <label class="line"><span>Game sounds</span><input type="range" id="fxVol" min="0" max="100"></label>
+    <h3>Phone</h3>
+    <label class="line"><span>People can call me</span><input type="checkbox" id="callsOn"></label>
+    <h3 id="skyL">Sky</h3>
+    <div id="skyPick" class="pick" role="radiogroup" aria-labelledby="skyL"><button role="radio" data-v="story">Follow the story</button><button role="radio" data-v="day">Day</button><button role="radio" data-v="sunset">Sunset</button><button role="radio" data-v="night">Night</button></div>
+    <h3>My dress <small id="beadCount"></small></h3>
+    <div id="fits2" class="fits" role="radiogroup" aria-label="My dress"></div>
+    <h3><label for="name2">My name</label></h3>
+    <input id="name2" class="text" maxlength="14" autocomplete="off" spellcheck="false">
+    <div class="row"><button id="setClose">Done</button><button id="again" class="plain">Start the day again</button></div>
+    <p class="fine" id="credit"></p>
+  </div>
+</section>
+
+<section id="start">
+  <div class="card">
+    <h1>Learn and Play</h1>
+    <p>The street lights are out! Help three neighbours to switch them on.</p>
+    <form id="form">
+      <label for="name">What is your name?</label>
+      <input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Type your name">
+      <span id="fitLabel">Pick your dress</span>
+      <div id="fits" class="fits" role="radiogroup" aria-labelledby="fitLabel"></div>
+      <button id="go" disabled>Opening the street…</button>
+    </form>
+  </div>
+</section>
+<div id="fade"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Learn and Play
+
+A gentle 3D street game: walk around, learn Yoruba words at the market, play Ayò, answer pretend phone calls, and clear 300 go-slows.
+
+- **Play it on this computer:** run `node tools/serve.mjs`, then open http://localhost:5178
+- **Play it online:** each push to `main` puts the `game` folder on GitHub Pages. Turn it on once in the repository's
+  Settings > Pages by choosing GitHub Actions as the source. Family recordings are left out, so the online game uses the
+  computer voices.
+- **Yoruba words and tone marks:** all in `game/js/words.js`, so a fluent speaker can check one file.
+- **Family voices:** double-click `Record voices.cmd` and keep the black window open. A page opens where each person
+  reads their lines, or where you add a WhatsApp voice note and it is cut into words. Clips are saved in `game/voices/`.
+  Replaced clips are kept in `old-voices/`. Lines without a recording use the
+  computer voice, so a family recording always wins.
+- **Computer voices:** Spitch speaks the Yoruba and the Nigerian English. Kenyan, South African, British and American
+  English come from Microsoft. Every clip is made beforehand and stored with the game, so **playing never uses any credit**.
+  - **Default voices:** if a Spitch clip is missing or will not load, the game uses the Meta voice (Yoruba) or the Microsoft
+    Nigerian voice (English) for that line by itself.
+  - **After changing any words:** double-click `Make voices.cmd`. It makes only what is new, with the key in
+    `voice-keys.txt` (one line: `SPITCH_API_KEY=your key`). If the credit runs out, the default voices fill in.
+  - **Compare the two Yoruba voices:** with the game running, open http://localhost:5178/compare/ for a blind test. You can
+    switch the game to the winner there.
+  - The finished voices are in `game/voices/computer/`. Single clips are kept in `tools/voice-maker/clips/`.
+  - Remaking the default voices needs Python with `pip install edge-tts` for English, and `npm install` in
+    `tools/voice-maker` for Yoruba (about 490 MB; `node_modules` and `models` there are safe to delete afterwards).
+- **Keep `voice-keys.txt` private.** Do not send it to anyone or put it online.
+- **Who calls and what they say:** `game/js/phone.js`. Nothing in the game reaches a real phone.
+- **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
+- **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles) and `node tools/test-voices.mjs` (voices)
+
+Uses three.js (MIT) and the Andika font (OFL). Their licences are in `game/lib` and `game/fonts`.
+
+Voices: Spitch, Microsoft (made with `edge-tts`) and Meta's MMS Yoruba model (`facebook/mms-tts-yor`), CC BY-NC 4.0, with
+pitch and speed changed. Meta's licence is for non-commercial use, and Spitch's terms limit commercial use too, so check
+each company's terms before ever selling the game.

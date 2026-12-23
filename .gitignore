@@ -1,0 +1,13 @@
+# Private: never goes online
+voice-keys.txt
+.env
+.claude/settings.local.json
+
+# Family recordings stay on this computer. Remove these lines only if everyone recorded is happy for them to be online.
+game/voices/*.wav
+old-voices/
+
+# Can be downloaded again
+node_modules/
+tools/voice-maker/models/
+__pycache__/

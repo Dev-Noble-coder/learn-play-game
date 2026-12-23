@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn and Play voices</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(/fonts/andika-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Andika;font-weight:400;src:url(/fonts/andika-vietnamese-400-normal.woff2) format("woff2");unicode-range:U+0300-0301,U+0303-0304,U+0323,U+1EA0-1EF1}
+@font-face{font-family:Andika;font-weight:400;src:url(/fonts/andika-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Andika;font-weight:700;src:url(/fonts/andika-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Andika;font-weight:700;src:url(/fonts/andika-vietnamese-700-normal.woff2) format("woff2");unicode-range:U+0300-0301,U+0303-0304,U+0323,U+1EA0-1EF1}
+@font-face{font-family:Andika;font-weight:700;src:url(/fonts/andika-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light;--y:#ffc92e;--k:#17130f;--r:#d9263f;--g:#1f7a55}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--y);color:var(--k);font:17px/1.45 Andika,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:auto;padding:34px 20px 48px}
+body::before{content:"";display:block;height:20px;margin-top:12px;background:linear-gradient(var(--k) 0 8px,transparent 8px 12px,var(--k) 12px)}
+h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.05}h2{margin:0;font-size:24px;line-height:1.2}p{margin:0}
+h1+p{margin:8px 0 22px;max-width:62ch}
+button,.file{font:700 17px/1.2 Andika,"Segoe UI",sans-serif;min-height:50px;padding:10px 20px;border:0;border-radius:16px;background:var(--k);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.plain,.file{background:#fff;color:var(--k);box-shadow:inset 0 0 0 3px var(--k)}button:disabled{opacity:.4;cursor:default}
+:focus-visible,.file:focus-within{outline:4px solid var(--r);outline-offset:3px}
+#who{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#who button{background:#fff8;color:var(--k);flex-direction:column;align-items:flex-start;gap:0;text-align:left}
+#who small{font-weight:400;font-size:15px}#who [aria-pressed=true]{background:var(--k);color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.box{background:#fff;border-radius:24px;padding:26px 24px}
+#card{text-align:center}#yo{font-size:clamp(38px,7vw,60px);font-weight:700;line-height:1.25;margin:8px 0 2px}
+#en{font-size:20px}#tip,#pos{font-size:16px}
+#rec{width:132px;height:132px;border-radius:50%;background:var(--r);margin:20px auto 12px;font-size:21px;display:flex;box-shadow:0 0 0 calc(var(--lvl,0)*34px) #d9263f40}
+#rec.on{background:var(--k)}
+#msg{min-height:50px;font-size:17px}#msg.bad{color:var(--r);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+#list{list-style:none;margin:12px 0 0;padding:0;max-height:560px;overflow:auto}
+#list button{width:100%;justify-content:space-between;background:none;color:var(--k);padding:8px 12px;min-height:46px;text-align:left;border-radius:12px}
+#list small{font-weight:400;font-size:15px}#list [aria-current=true]{background:var(--y)}
+#list i{font-style:normal;font-weight:400;font-size:15px;flex:none;color:#6a625a}#list .done i{color:var(--g);font-weight:700}
+#note{margin-top:18px}#note p{margin:6px 0 14px;max-width:70ch}#note .row{justify-content:flex-start}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#cuts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+#cuts li{display:flex;gap:10px;align-items:center}select{flex:1;font:17px Andika,"Segoe UI",sans-serif;height:50px;border-radius:14px;border:3px solid var(--k);padding:0 10px;background:#fff;color:var(--k)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}#who button{flex:1 1 150px}#list{max-height:none}.box{padding:22px 16px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Learn and Play voices</h1>
+  <p>Pick who you are, press the red button, and read the Yoruba out loud. Each recording is saved into the game straight away.</p>
+  <div id="who" role="group" aria-label="Who is speaking"></div>
+  <div class="cols">
+    <section class="box" id="card">
+      <p id="pos"></p>
+      <p id="yo" lang="yo"></p>
+      <p id="en"></p>
+      <button id="rec">Record</button>
+      <p id="msg" role="status"></p>
+      <div class="row"><button id="play" class="plain">Play</button><button id="remove" class="plain">Remove</button></div>
+      <div class="row"><button id="prev" class="plain">Back</button><button id="next">Next word</button></div>
+    </section>
+    <section class="box"><h2 id="title"></h2><p id="tip"></p><ul id="list"></ul></section>
+  </div>
+  <section class="box" id="note">
+    <h2>Family far away?</h2>
+    <p>Copy the list and send it to them on WhatsApp. They read it in one voice note, with a two-second pause after each line. Save their voice note on this computer and add it here: the page cuts it into words for you to check.</p>
+    <div class="row"><button id="copy">Copy the list</button><label class="file">Add a voice note<input id="file" type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac" multiple></label></div>
+    <textarea id="copyBox" hidden readonly rows="8" style="width:100%;margin-top:12px;font:16px Andika"></textarea>
+    <p id="cutMsg" role="status" style="margin:14px 0 0"></p>
+    <ul id="cuts"></ul>
+    <div class="row"><button id="saveAll" hidden>Save these</button><button id="dropAll" class="plain" hidden>Cancel</button></div>
+  </section>
+</main>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

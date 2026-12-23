@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which Yoruba voice is better?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(/fonts/andika-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Andika;font-weight:400;src:url(/fonts/andika-vietnamese-400-normal.woff2) format("woff2");unicode-range:U+0300-0301,U+0303-0304,U+0323,U+1EA0-1EF1}
+@font-face{font-family:Andika;font-weight:400;src:url(/fonts/andika-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Andika;font-weight:700;src:url(/fonts/andika-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Andika;font-weight:700;src:url(/fonts/andika-vietnamese-700-normal.woff2) format("woff2");unicode-range:U+0300-0301,U+0303-0304,U+0323,U+1EA0-1EF1}
+@font-face{font-family:Andika;font-weight:700;src:url(/fonts/andika-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light;--y:#ffc92e;--k:#17130f;--r:#d9263f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--y);color:var(--k);font:18px/1.5 Andika,"Segoe UI",sans-serif}
+body::before{content:"";display:block;height:20px;margin-top:12px;background:linear-gradient(var(--k) 0 8px,transparent 8px 12px,var(--k) 12px)}
+main{max-width:680px;margin:auto;padding:34px 20px 48px}
+h1{margin:0 0 8px;font-size:clamp(30px,6vw,42px);line-height:1.1}h2{margin:0 0 10px;font-size:26px;line-height:1.2}p{margin:0 0 14px}
+.box{background:#fff;border-radius:24px;padding:26px 24px;margin-top:22px}
+button{font:700 18px/1.2 Andika,"Segoe UI",sans-serif;min-height:54px;padding:10px 20px;border:0;border-radius:16px;background:var(--k);color:#fff;cursor:pointer}
+button.plain{background:#fff;color:var(--k);box-shadow:inset 0 0 0 3px var(--k)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:4px solid var(--r);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.row button{flex:1 1 150px}
+#yo{font-size:clamp(32px,7vw,50px);font-weight:700;line-height:1.25;margin:0}#listen button.on{background:var(--y);color:var(--k)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Which Yoruba voice is better?</h1>
+  <p>Best done by someone who speaks Yoruba well. Listen to both, then choose the one that says it correctly. The names stay hidden until the end so the test is fair.</p>
+  <section id="none" class="box" hidden><h2>Only one Yoruba voice so far</h2><p>Paste a Spitch key into <b>voice-keys.txt</b> in the game folder, double-click <b>Make voices.cmd</b>, then open this page again.</p></section>
+  <section id="test" class="box" hidden>
+    <p id="count"></p><p id="yo" lang="yo"></p><p id="en"></p>
+    <div id="listen" class="row"><button id="play0">Play the first</button><button id="play1">Play the second</button></div>
+    <div id="pick" class="row"><button class="plain" data-v="0" disabled>First is better</button><button class="plain" data-v="1" disabled>Second is better</button><button class="plain" data-v="2" disabled>About the same</button></div>
+  </section>
+  <section id="end" class="box" hidden aria-live="polite"><h2 id="won"></h2><p id="score"></p><div class="row"><button id="use"></button><button id="other" class="plain"></button></div><p id="saved"></p></section>
+</main>
+<script type="module">
+import { VOICES } from '/js/words.js';
+const $ = id => document.getElementById(id), NAME = { 'yo-meta': 'Meta', 'yo-spitch': 'Spitch' }, PACKS = ['yo-meta', 'yo-spitch'];
+const list = await (await fetch('/voices/computer/list.json')).json(), lines = Object.fromEntries(VOICES.flatMap(g => g.lines.map(l => [l.id, l])));
+const mix = a => { for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+if (!PACKS.every(p => list.packs[p])) $('none').hidden = false; else {
+  // Words and sentences where a wrong tone is easy to hear. Each voice goes first half of the time.
+  const ask = mix(['street-oko', 'street-ewure', 'mama-ogede', 'mama-eyin', 'mama-agbado', 'mama-help', 'agba-howare', 'agba-eaten', 'baba-wheregoat', 'baba-7', 'kemi-name', 'kemi-redcar']), first = mix([0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]);
+  const data = await Promise.all(PACKS.map(p => fetch(`/voices/computer/${list.packs[p].file}`).then(r => r.blob()))), sound = new Audio(), wins = [0, 0, 0]; let n = 0, heard;
+  const show = () => { heard = [0, 0]; const l = lines[ask[n]]; $('count').textContent = `${n + 1} of ${ask.length}`; $('yo').textContent = l.yo; $('en').textContent = l.en; for (const b of $('pick').children) b.disabled = true; };
+  const play = side => { const k = first[n] ^ side, [from, size] = list.packs[PACKS[k]].at[ask[n]]; URL.revokeObjectURL(sound.src); sound.src = URL.createObjectURL(data[k].slice(from, from + size, 'audio/mpeg')); sound.play().catch(() => {}); heard[side] = 1; $('play0').className = side ? '' : 'on'; $('play1').className = side ? 'on' : ''; if (heard[0] && heard[1]) for (const b of $('pick').children) b.disabled = false; };
+  sound.onended = () => { $('play0').className = $('play1').className = ''; };
+  $('play0').onclick = () => play(0); $('play1').onclick = () => play(1);
+  const use = async p => { const r = await fetch('/voices/yoruba', { method: 'PUT', body: p }); $('saved').textContent = r.ok ? `Done. The game now uses ${NAME[p]} for Yoruba. Refresh the game to hear it.` : 'That did not save. Please try again.'; };
+  for (const b of $('pick').children) b.onclick = () => {
+    const v = +b.dataset.v; wins[v === 2 ? 2 : first[n] ^ v]++; sound.pause(); $('play0').className = $('play1').className = '';
+    if (++n < ask.length) { show(); $('play0').focus(); return; }
+    const [m, s, same] = wins, best = s > m ? 1 : 0; $('test').hidden = true; $('end').hidden = false;
+    $('won').textContent = s === m ? 'It is a tie' : `${NAME[PACKS[best]]} sounded better`; $('score').textContent = `Spitch won ${s}, Meta won ${m}, and ${same} sounded about the same.`;
+    $('use').textContent = `Use ${NAME[PACKS[best]]} in the game`; $('other').textContent = `Use ${NAME[PACKS[1 - best]]} instead`; $('use').onclick = () => use(PACKS[best]); $('other').onclick = () => use(PACKS[1 - best]); $('use').focus();
+  };
+  $('test').hidden = false; show();
+}
+</script>
+</body>
+</html>

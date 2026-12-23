@@ -1,0 +1,12 @@
+{
+  "name": "learn-play-voice-maker",
+  "private": true,
+  "type": "module",
+  "description": "Makes the computer voices for Learn and Play. Not needed to play the game.",
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^3.0.0"
+  }
+}
