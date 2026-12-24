@@ -9,6 +9,7 @@ import { places, ICON } from './inside.js';
 import { confetti } from './fun.js';
 import { putOn, PART } from './wear.js';
 import { GIFTS } from './christmas.js';
+import { accounts } from './account-ui.js';
 import { route } from './path.js';
 import * as Jam from './jam-rules.js';
 import * as Ayo from './ayo-rules.js';
@@ -26,8 +27,10 @@ const KEY = 'learn-play-1', OLD_KEY = 'little-lagos-1', save = { name: '', who: 
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || '{}')); } catch { /* private mode: play without saving */ } // the game had another name before, so its old progress still counts
 const set = (save.set = { hear: 'both', accent: 'ng', voice: 1, music: 0.6, fx: 0.8, calls: true, sky: 'story', ...save.set });
 const ART = 'learn-play-art-1', art = { pics: [], cloth: '' }; try { Object.assign(art, JSON.parse(localStorage.getItem(ART) || '{}')); } catch { /* fine */ }
-const keepArt = () => { while (true) try { localStorage.setItem(ART, JSON.stringify(art)); return; } catch { if (art.pics.length < 2) return; art.pics.pop(); } }; // her pictures and the cloth she designed; when there is no space left, the oldest picture goes
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ } };
+let lastCloth = art.cloth; const keepArt = () => { if (art.cloth !== lastCloth) { lastCloth = art.cloth; save.at = Date.now(); write(); acct?.changed(); } while (true) try { localStorage.setItem(ART, JSON.stringify(art)); return; } catch { if (art.pics.length < 2) return; art.pics.pop(); } }; // her pictures and the cloth she designed; when there is no space left, the oldest picture goes
+// "at" is when she last changed something. Who is logged in and when we last asked about an account stay on this device.
+let acct = null, kept = ''; const rest = () => { const { at, owner, asked, ...r } = save; return JSON.stringify(r); }, write = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ } };
+const keep = () => { const now = rest(); if (now === kept) return; if (kept) save.at = Date.now(); kept = now; write(); acct?.changed(); };
 
 /* ---------- scene ---------- */
 await Promise.allSettled([document.fonts.load('700 40px Andika', 'ILÉ ọ̀'), document.fonts.load('400 20px Andika', 'a ọ̀')]);
@@ -123,8 +126,8 @@ PEOPLE.forEach((p, i) => { p.i = i; p.mark = tag('mark', '<svg viewBox="0 0 42 5
 const BULB = 'M9 17h6M10 20.500h4M12 3a6 6 0 0 0-3.500 10.900V17h7v-3.100A6 6 0 0 0 12 3Z', head = s => () => { if (mode === 'walk') { goal = s.stand.clone(); visit = s; sfx.tap(); } };
 const street = { id: 'street', solids: W.solids, cars: W.cars, min: [-29, -7.7], max: [29, 14] }; let here = street; // where she is: the street, the church or the school
 const hud = () => { // the buttons at the top: people and places she can go to from here
-  const list = here !== street ? inside.chips() : [...PEOPLE.map((p, i) => ({ text: p.short, icon: BULB, act: head(p), on: save.done[i], aria: `${p.name}: ${save.done[i] ? 'lights on' : 'needs help'}` })), ...inside.doorSpots.map(d => ({ text: d.name, icon: ICON[d.id], act: head(d), door: 1 }))];
-  $('bulbs').replaceChildren(...list.map(c => { const b = document.createElement('button'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${c.icon}"/></svg>`; b.append(c.text); b.className = c.on ? 'on' : c.icon === BULB ? '' : 'go'; if (c.yo) b.lang = 'yo'; if (c.aria) b.setAttribute('aria-label', c.aria); b.onclick = c.act; return b; }));
+  const list = here !== street ? inside.chips() : [...PEOPLE.map((p, i) => ({ text: p.short, icon: BULB, act: head(p), on: save.done[i], aria: `${p.name}: ${save.done[i] ? 'lights on' : 'needs help'}` })), ...inside.doorSpots.map(d => ({ text: d.name, icon: ICON[d.id], act: head(d), door: 1, fresh: !save.been?.[d.id] }))];
+  $('bulbs').replaceChildren(...list.map(c => { const b = document.createElement('button'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${c.icon}"/></svg>`; b.append(c.text); b.className = c.on ? 'on' : c.icon === BULB ? '' : `go${c.fresh ? ' fresh' : ''}`; if (c.yo) b.lang = 'yo'; if (c.aria) b.setAttribute('aria-label', c.aria); b.onclick = c.act; return b; }));
   $('wordCount').textContent = save.words.length; $('phoneBtn').hidden = here !== street; showJob();
 };
 const arrive = s => (s.act ? s.act(s) : talkTo(s));
@@ -296,7 +299,7 @@ function drawJam(dt) {
 }
 
 /* ---------- beads and little jobs ---------- */
-function bead(n = 1, at = () => me.position.clone().add(V(0, 2, 0))) { save.beads += n; keep(); sfx.bead(); if (at) label({ yo: `+${n}`, en: n === 1 ? 'bead' : 'beads' }, at, 1.8); }
+function bead(n = 1, at = () => me.position.clone().add(V(0, 2, 0))) { save.beads += n; keep(); acct?.offer(); sfx.bead(); if (at) label({ yo: `+${n}`, en: n === 1 ? 'bead' : 'beads' }, at, 1.8); }
 let job = null;
 const showJob = () => { if (inside.seek) return; $('job').hidden = !job || here !== street; if (job) { both($('jobText'), job); } };
 const endJob = () => { W.oranges.forEach(o => { o.visible = false; }); job = null; showJob(); };
@@ -399,7 +402,7 @@ cv.addEventListener('pointermove', e => {
 const up = () => { down = false; if (drag) { const { i, at, base } = drag, v = Math.round(at); drag = null; if (v !== base) move(i, v); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || !$('settings').hidden || !$('levels').hidden || !$('phone').hidden || !$('book').hidden || !$('stories').hidden || !$('paint').hidden) return;
+  if (e.target.tagName === 'INPUT' || !$('settings').hidden || !$('levels').hidden || !$('phone').hidden || !$('book').hidden || !$('stories').hidden || !$('paint').hidden || !$('account').hidden) return;
   keys[e.key.toLowerCase()] = true;
   if (e.key.startsWith('Arrow')) e.preventDefault();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON') { if (pick && !tapFood && mode === 'busy' && !game && $('btns').children.length === 1) pick(0); else if (mode === 'walk' && near) arrive(near); }
@@ -435,7 +438,7 @@ function step(dt) {
   t += dt; for (let i = later.length; i--;) if ((later[i].s -= dt) <= 0) later.splice(i, 1)[0].r();
   if (mode === 'walk') { walk(dt, t); if (mode === 'walk') follow(); } else { $('near').hidden = true; vel.set(0, 0, 0); if (path) follows(dt); else pace *= 1 - Math.min(1, dt * 10); }
   if (pace > 0.35) { const k = Math.floor(t * 10 / Math.PI); if (k !== foot) { foot = k; sfx.step(k % 2); } } inside.step(dt, t);
-  jobs(t); phone(dt);
+  jobs(t); phone(dt); acct?.tick(dt);
   if (mode === 'title') { const a = still ? 0 : Math.sin(t * 0.11) * 5; view.wantPos.set(a - 3 * (cam.aspect > 1.1), 3.4, 14.6); view.wantLook.set(a * 0.7 - 3.2 * (cam.aspect > 1.1), cam.aspect > 1.1 ? 2.8 : 1.3, 0); }
   applyFrame(); me.pose(t, pace, partying || (mode === 'title' ? 0.9 : 0));
   PEOPLE.forEach(p => { p.mark.off = mode !== 'walk' || here !== street || !!save.done[p.i] || p === near; });
@@ -486,10 +489,18 @@ accents().then(list => {
 voiceCredit().then(c => { $('credit').textContent = c; });
 for (const k of ['voice', 'music', 'fx']) { $(k + 'Vol').oninput = e => { set[k] = e.target.value / 100; apply(); }; $(k + 'Vol').onchange = () => { if (k === 'voice') speak({ ...say('mama', 'welldone'), quick: 1 }); if (k === 'fx') sfx.good(); }; }
 $('soundOn').onchange = e => { save.sound = e.target.checked; apply(); }; $('callsOn').onchange = e => { set.calls = e.target.checked; apply(); };
-$('setBtn').onclick = () => { $('settings').hidden = false; $('name2').value = save.name; dresses($('fits2')); people($('who2')); gifts(); apply(); sfx.tap(); };
+const showSettings = () => { $('name2').value = save.name; dresses($('fits2')); people($('who2')); gifts(); apply(); };
+$('setBtn').onclick = () => { $('settings').hidden = false; showSettings(); sfx.tap(); };
 $('setClose').onclick = () => { save.name = $('name2').value.trim() || save.name; keep(); hush(); $('settings').hidden = true; };
-dresses($('fits'), 4); people($('who1')); apply();
-$('name').value = save.name; $('go').disabled = false; $('go').textContent = save.name ? 'Carry on' : 'Go to the street';
+// The first screen greets her by name and tells her about a place she has not seen yet.
+function hello() {
+  dresses($('fits'), 4); people($('who1')); if (document.activeElement !== $('name') || !$('name').value) $('name').value = save.name; $('go').textContent = save.name ? 'Carry on' : 'Go to the street'; if (!save.name || !save.words.length) return;
+  const some = (n, x) => `${n} ${x}${n === 1 ? '' : 's'}`, next = [['studio', 'Have you painted in the art room yet?'], ['snow', 'Father Christmas is waiting in the snow village!'], ['church', 'Come and hear a Bible story in church!'], ['school', 'Your friends at school want to meet you!']].find(([id]) => !save.been?.[id]); $('intro').textContent = `Welcome back, ${save.name}! You know ${some(save.words.length, 'word')} and you have ${some(save.beads, 'bead')}. ${next ? next[1] : 'What shall we do today?'}`;
+}
+hello(); apply(); $('go').disabled = false;
+// Called when a saved game has come in from an account.
+function refresh() { W.lit = save.done.slice(); W.flow = !!save.done[2]; hello(); if ($('settings').hidden) apply(); else showSettings(); if (mode !== 'title') hud(); loadCloth().then(makeMe); }
+acct = accounts({ $, save, art, sfx, refresh, mode: () => mode, store: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: k => localStorage.removeItem(k) }, keepBoth() { kept = rest(); write(); lastCloth = art.cloth; keepArt(); } });
 $('form').onsubmit = e => { e.preventDefault(); save.name = $('name').value.trim() || 'Friend'; keep(); startAudio(); apply(); sfx.good(); $('start').hidden = true; $('hud').hidden = false; $('name').blur(); hud(); mode = 'walk'; if (W.festive) tidings(); };
 // At Christmas the game opens with a greeting and falling paper.
 async function tidings() {
@@ -504,4 +515,4 @@ $('wordsBtn').onclick = () => {
 $('bookClose').onclick = () => { $('book').hidden = true; };
 $('again').onclick = () => { if (mode !== 'walk' || here !== street) return; save.done = [0, 0, 0]; keep(); W.lit = [0, 0, 0]; W.flow = false; hud(); $('settings').hidden = true; };
 fetchVoices(set);
-window.learnPlay = { step, save, W, PEOPLE, get mode() { return mode; }, get state() { return state; }, get game() { return game; }, get me() { return me; }, cam, renderer, scene, foodAt, world, lot, Jam, Ayo, get goal() { return goal; }, get job() { return job; }, LEVELS, set, ring: i => ring(CONTACTS[i]), inside, get here() { return here; }, get tapping() { return tapping; }, view, get lvl() { return lvl; } }; // for testing
+window.learnPlay = { step, save, W, PEOPLE, get mode() { return mode; }, get state() { return state; }, get game() { return game; }, get me() { return me; }, cam, renderer, scene, foodAt, world, lot, Jam, Ayo, get goal() { return goal; }, get job() { return job; }, LEVELS, set, ring: i => ring(CONTACTS[i]), inside, get here() { return here; }, get tapping() { return tapping; }, view, get lvl() { return lvl; }, acct }; // for testing

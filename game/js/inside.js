@@ -54,7 +54,7 @@ export function places(kit) {
 
   /* ---------- doors ---------- */
   async function enter(id) {
-    const d = W.doors[id], [word, , , hello] = PLACE[id], w = thing(word), x = d.at.x, z = d.at.z; kit.mode = 'busy'; kit.goal = null; fetchRoom(id);
+    const d = W.doors[id], [word, , , hello] = PLACE[id], w = thing(word), x = d.at.x, z = d.at.z; kit.mode = 'busy'; kit.goal = null; fetchRoom(id); (save.been ||= {})[id] = 1;
     view.wantPos.set(x, 2.9, z + 7.8); view.wantLook.set(x, 1.9, z); await stroll([V(x, 0, z + 1.9)]); await turn(kit.me, Math.PI, 0.2);
     sfx.door(); swing(d.doors, 1); learn(word, w); label(w, V(x, 2.35, z + 1.5), 2.6); speak(w); await wait(1.1);
     view.wantPos.set(x, 2.3, z + 4.4); view.wantLook.set(x, 1.5, z - 1.5); await stroll([V(x, 0, z - 1.5)], 2.3);

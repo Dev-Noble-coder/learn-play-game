@@ -32,6 +32,10 @@
 <link rel="modulepreload" href="js/studio-rules.js">
 <link rel="modulepreload" href="js/studio-words.js">
 <link rel="modulepreload" href="js/paint.js">
+<link rel="modulepreload" href="js/account-ui.js">
+<link rel="modulepreload" href="js/account.js">
+<link rel="modulepreload" href="js/account-config.js">
+<link rel="modulepreload" href="js/save-rules.js">
 <link rel="modulepreload" href="lib/RoundedBoxGeometry.js">
 <link rel="modulepreload" href="lib/BufferGeometryUtils.js">
 </head>
@@ -135,15 +139,42 @@
     <div id="gifts" class="pick" role="group" aria-label="My presents"></div></div>
     <h3><label for="name2">My name</label></h3>
     <input id="name2" class="text" maxlength="14" autocomplete="off" spellcheck="false">
+    <div id="acctPart" hidden><h3>Account</h3>
+    <p id="acctNote"></p>
+    <div class="row"><button id="acctOpen" type="button">Create account or log in</button><button id="acctSave" type="button">Save now</button><button id="acctOut" type="button" class="plain">Log out</button><button id="acctDelete" type="button" class="plain">Delete account</button></div></div>
     <div class="row"><button id="setClose">Done</button><button id="again" class="plain">Start the day again</button></div>
     <p class="fine" id="credit"></p>
+  </div>
+</section>
+
+<div id="ask" hidden role="dialog" aria-labelledby="askText">
+  <p><b id="askText"></b>Ask a grown-up to make an account with you.</p>
+  <div class="row"><button id="askYes">Get a grown-up</button><button id="askNo" class="plain">Not now</button></div>
+</div>
+
+<section id="account" class="over" hidden aria-label="Account">
+  <div class="sheet">
+    <form id="gate" hidden><h2>For grown-ups</h2>
+      <label for="gateNumber" id="gateAsk"></label><input id="gateNumber" class="text" inputmode="numeric" autocomplete="off" required>
+      <div class="row"><button>Next</button><button type="button" class="plain shut">Close</button></div></form>
+    <form id="joinForm" hidden><h2>Keep the game safe</h2>
+      <div class="pick" role="radiogroup" aria-label="Account"><button type="button" role="radio" id="joinNew">New account</button><button type="button" role="radio" id="joinOld">I have an account</button></div>
+      <label for="joinMail">Grown-up’s email</label><input id="joinMail" class="text" type="email" autocomplete="email" maxlength="200" required>
+      <label for="joinPass">Password</label><input id="joinPass" class="text" type="password" maxlength="70" required>
+      <label class="tick"><input type="checkbox" id="joinShow"><span>Show password</span></label>
+      <div id="agreePart"><label class="tick"><input type="checkbox" id="agree"><span>I am the child’s parent or guardian, or I am 18 or older, and I agree to saving what is listed here.</span></label>
+      <p class="fine">Saved: your email, the name typed in the game, and progress (beads, words, stars, presents, settings and the cloth design). It is only used to bring the game back. Paintings stay on this device. You can delete everything in Settings. Please write the password down, because we cannot send a new one.</p></div>
+      <div class="row"><button id="joinGo">Create account</button><button type="button" class="plain shut">Close</button></div></form>
+    <div id="joined" hidden><h2>All safe!</h2><p id="joinedText"></p><div class="row"><button type="button" class="shut">Carry on playing</button></div></div>
+    <div id="sure" hidden><h2>Delete the account?</h2><p>The account and everything saved in it will be gone for good. The game on this device stays.</p><div class="row"><button type="button" id="sureYes">Delete it</button><button type="button" class="plain shut">Keep it</button></div></div>
+    <p id="acctError" role="alert"></p>
   </div>
 </section>
 
 <section id="start">
   <div class="card">
     <h1>Learn and Play</h1>
-    <p>Help your neighbours, hear Bible stories in church, meet your friends at school, paint in the art room, and find Father Christmas in the snow.</p>
+    <p id="intro">Help your neighbours, hear Bible stories in church, meet your friends at school, paint in the art room, and find Father Christmas in the snow.</p>
     <form id="form">
       <label for="name">What is your name?</label>
       <input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Type your name">
