@@ -35,8 +35,8 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
   `game/js/christmas.js`.
 - **Art room:** what Uncle Dayo says is in `game/js/studio-words.js`, the games are in `game/js/studio.js`, and the painting
   table is `game/js/paint.js`. Pictures stay on the device they were painted on.
-- **Accounts (optional):** kept in a Supabase project. Everybody plays first; after earning some beads the game suggests, at most
-  three times, that a grown-up makes an account. They confirm their email address by tapping a link, and can ask for a new password.
+- **Accounts:** kept in a Supabase project. Everybody plays first, then a grown-up makes an account (see "Accounts are a must"; with
+  `must: false` the game only suggests it, at most three times, after some beads). They confirm their email address by tapping a link, and can ask for a new password.
   `game/js/account-config.js` holds the project's address and its **publishable** key (never the secret key). While `open` is
   `false` there, nobody is asked to join; add `?accounts` to the game's link to try it. `tools/accounts.sql` sets the project up
   (already done), and `tools/accounts-check.sql` checks that families cannot reach each other's games. Before setting `open` to
@@ -46,6 +46,9 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
   again with "How to play". Her lines are in `game/js/tour-words.js`, the steps in `game/js/tour.js`.
 - **Tell us how to improve the game:** in Settings and at the end of the tutorial. Messages go to the table `feedback` in the
   Supabase project (Table Editor), set up with `tools/feedback.sql`. Nobody can read them through the game.
+- **Accounts are a must:** with `must: true` in `game/js/account-config.js`, a visitor can try the game for three minutes (`free`), then a
+  grown-up has to make an account or log in. It only works while `open` is true. If the accounts cannot be reached, she can carry on.
+- **Who plays:** the list `players` in the schema `owner_only` of the Supabase project, set up with `tools/players.sql`. Only the owner can see it.
 - **Pop-ups:** `game/js/popups.js` puts an X on each one. A new pop-up needs the class `over` and `data-out` on its closing button.
 - **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
 - **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles), `node tools/test-voices.mjs`

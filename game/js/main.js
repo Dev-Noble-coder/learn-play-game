@@ -31,8 +31,8 @@ try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || localStorage.g
 const set = (save.set = { hear: 'both', accent: 'ng', voice: 1, music: 0.6, fx: 0.8, calls: true, sky: 'story', ...save.set });
 const ART = 'learn-play-art-1', art = { pics: [], cloth: '' }; try { Object.assign(art, JSON.parse(localStorage.getItem(ART) || '{}')); } catch { /* fine */ }
 let lastCloth = art.cloth; const keepArt = () => { if (art.cloth !== lastCloth) { lastCloth = art.cloth; save.at = Date.now(); write(); acct?.changed(); } while (true) try { localStorage.setItem(ART, JSON.stringify(art)); return; } catch { if (art.pics.length < 2) return; art.pics.pop(); } }; // her pictures and the cloth she designed; when there is no space left, the oldest picture goes
-// "at" is when she last changed something. Who is logged in and when we last asked about an account stay on this device.
-let acct = null, kept = ''; const rest = () => { const { at, owner, asked, ...r } = save; return JSON.stringify(r); }, write = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ } };
+// "at" is when she last changed something. Who is logged in, when we last asked about an account and how long she has tried the game stay on this device.
+let acct = null, kept = ''; const rest = () => { const { at, owner, asked, tried, mailed, ...r } = save; return JSON.stringify(r); }, write = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ } };
 const keep = () => { const now = rest(); if (now === kept) return; if (kept) save.at = Date.now(); kept = now; write(); acct?.changed(); };
 
 /* ---------- scene ---------- */
@@ -506,7 +506,7 @@ function hello() {
 hello(); apply(); $('go').disabled = false;
 // Called when a saved game has come in from an account.
 function refresh() { W.lit = save.done.slice(); W.flow = !!save.done[2]; hello(); if ($('settings').hidden) apply(); else showSettings(); if (mode !== 'title') hud(); loadCloth().then(makeMe); }
-acct = accounts({ $, save, art, sfx, refresh, mode: () => (guide.on ? 'tour' : mode), store: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: k => localStorage.removeItem(k) }, keepBoth() { kept = rest(); write(); lastCloth = art.cloth; keepArt(); } });
+acct = accounts({ $, save, art, sfx, refresh, mode: () => (guide.on ? 'tour' : mode), store: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: k => localStorage.removeItem(k) }, jot: write, keepBoth() { kept = rest(); write(); lastCloth = art.cloth; keepArt(); } });
 $('form').onsubmit = e => { e.preventDefault(); save.name = $('name').value.trim() || 'Friend'; keep(); startAudio(); apply(); sfx.good(); $('start').hidden = true; $('hud').hidden = false; $('name').blur(); hud(); mode = 'walk'; if (W.festive) tidings(); if (!save.tour && !save.words.length && !save.beads) guide.offer(); };
 // At Christmas the game opens with a greeting and falling paper.
 async function tidings() {

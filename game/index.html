@@ -184,6 +184,7 @@
 
 <section id="account" class="over" hidden aria-label="Account">
   <div class="sheet">
+    <div id="wall" hidden><h2 id="wallHead"></h2><p id="wallText"></p><div class="row"><button type="button" id="wallNew">Make an account</button><button type="button" id="wallOld" class="plain">I have an account</button></div></div>
     <form id="gate" hidden><h2>For grown-ups</h2>
       <label for="gateNumber" id="gateAsk"></label><input id="gateNumber" class="text" inputmode="numeric" autocomplete="off" required>
       <div class="row"><button>Next</button><button type="button" class="plain shut" data-out>Close</button></div></form>
@@ -193,7 +194,7 @@
       <label for="joinPass">Password</label><input id="joinPass" class="text" type="password" maxlength="70" required>
       <label class="tick"><input type="checkbox" id="joinShow"><span>Show password</span></label>
       <div id="agreePart"><label class="tick"><input type="checkbox" id="agree"><span>I am the child’s parent or guardian, or I am 18 or older, and I agree to saving what is listed here.</span></label>
-      <p class="fine">Saved: your email, the name typed in the game, and progress (beads, words, stars, presents, settings and the cloth design). It is only used to bring the game back. Paintings stay on this device. You can delete everything in Settings.</p></div>
+      <p class="fine">Saved: your email, the name typed in the game, and progress (beads, words, stars, presents, settings and the cloth design). It is used to bring the game back, and so that the maker of the game can see who plays and make it better. Paintings stay on this device. You can delete everything in Settings.</p></div>
       <div class="row"><button id="joinGo">Create account</button><button type="button" id="forgot" class="plain">Forgot password?</button><button type="button" class="plain shut" data-out>Close</button></div></form>
     <div id="mailed" hidden><h2>Check your email</h2><p id="mailedText"></p><div class="row"><button type="button" class="shut" data-out>Carry on playing</button></div></div>
     <form id="newPass" hidden><h2>Choose a new password</h2>
@@ -202,6 +203,7 @@
     <div id="joined" hidden><h2>All safe!</h2><p id="joinedText"></p><div class="row"><button type="button" class="shut" data-out>Carry on playing</button></div></div>
     <div id="sure" hidden><h2>Delete the account?</h2><p>The account and everything saved in it will be gone for good. The game on this device stays.</p><div class="row"><button type="button" id="sureYes">Delete it</button><button type="button" class="plain shut" data-out>Keep it</button></div></div>
     <p id="acctError" role="alert"></p>
+    <div class="row" id="laterRow"><button type="button" id="wallLater" class="plain" hidden>Carry on for now</button></div>
   </div>
 </section>
 

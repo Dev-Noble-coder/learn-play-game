@@ -174,3 +174,4 @@ h2{font-size:30px;line-height:1.15}
 textarea{display:block;resize:none;height:auto!important;padding:12px 16px!important}#tellForm .text{margin-bottom:10px}#tellForm .fine{margin:0 0 14px}#tellError:empty{display:none}#tellError{margin:0 0 14px;font-weight:700}#tellDone p{margin:10px 0 18px}#helpRow{margin-bottom:22px}
 #tellForm h3 label{font-size:inherit}
 @media(max-width:620px){#tellForm h2{font-size:25px}#tellForm h3{margin:10px 0 6px;font-size:17px}#tellAbout{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tellAbout button{padding:6px 4px;font-size:15px;min-height:44px}.faces svg{width:36px;height:36px}.faces button{padding:8px 4px;font-size:15px}}
+#laterRow:not(:has(button:not([hidden]))){display:none}#laterRow{margin-top:14px}
