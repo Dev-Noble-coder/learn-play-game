@@ -104,3 +104,4 @@ h2{font-size:30px;line-height:1.15}
 }
 @media(max-height:520px){#start .card{padding:36px 22px 16px}h1{font-size:32px}form{gap:5px;margin-top:8px}#panel{padding:24px 16px 12px}#btns{margin-top:8px}#fits button{height:48px}#face{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#trouble{display:grid;gap:10px;margin-top:4px}#trouble p{margin:0}#trouble .fine{overflow-wrap:anywhere}

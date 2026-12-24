@@ -6,6 +6,19 @@
 <meta name="claude:search" content="Learn and Play is a gentle 3D game for children set on one colourful Nigerian street. The player walks around, learns Yoruba food words at a market stall, plays the seed game Ayò, answers pretend phone calls, and slides cars out of 300 traffic jams. Voices speak Yoruba, English or both. Helping each neighbour switches on string lights until the whole street glows at night. Similar to a cosy village game with a Rush Hour style puzzle and mancala.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/three.core.js">
+<link rel="modulepreload" href="lib/three.module.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/models.js">
+<link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/phone.js">
+<link rel="modulepreload" href="js/levels.js">
+<link rel="modulepreload" href="js/jam-rules.js">
+<link rel="modulepreload" href="js/ayo-rules.js">
+<link rel="modulepreload" href="lib/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="lib/BufferGeometryUtils.js">
 </head>
 <body>
 <canvas id="view" aria-label="A colourful street in 3D"></canvas>
@@ -102,10 +115,36 @@
       <span id="fitLabel">Pick your dress</span>
       <div id="fits" class="fits" role="radiogroup" aria-labelledby="fitLabel"></div>
       <button id="go" disabled>Opening the street…</button>
+      <div id="trouble" role="alert" hidden><p id="why"></p><button type="button" id="retry">Try again</button><p id="code" class="fine"></p></div>
     </form>
   </div>
 </section>
 <div id="fade"></div>
+<script>
+// Says in plain words why the game cannot open. Written in old-style code so that old browsers can run it too.
+(function () {
+  var el = function (id) { return document.getElementById(id); }, failed = false;
+  function trouble(why, code, slow) {
+    if (failed) return; failed = !slow; el('why').textContent = why; el('code').textContent = code ? 'Details: ' + code : ''; el('retry').hidden = !!slow; el('trouble').hidden = false; el('go').hidden = !slow; el('start').hidden = false;
+  }
+  function look(e) {
+    if (!el('go').disabled) return; // the game is already open
+    var t = e.target, m = String(e.message || (e.reason && e.reason.message) || (t && (t.src || t.href)) || 'unknown').slice(0, 160);
+    if (t && t.tagName === 'LINK') return;
+    if (/webgl/i.test(m)) trouble('This phone or browser could not show the 3D street. Close other apps and try again, or open this link in Chrome or Safari.', m);
+    else if (/SyntaxError|Unexpected token/i.test(m)) trouble('This browser is too old for the game. Update it, or open this link in Chrome or Safari.', m);
+    else if ((t && t.tagName === 'SCRIPT') || /import|fetch|load/i.test(m)) trouble('Part of the game did not download. Check your internet and try again.', m);
+    else trouble('Something stopped the game from opening.', m);
+  }
+  window.addEventListener('error', look, true); window.addEventListener('unhandledrejection', look);
+  el('retry').onclick = function () { location.reload(); };
+  if (!('noModule' in document.createElement('script'))) trouble('This browser is too old for the game. Update it, or open this link in Chrome or Safari.', 'no modules');
+  setTimeout(function () { if (el('go').disabled) trouble('Still downloading. On slow internet this can take a minute.', '', true); }, 12000);
+  setInterval(function () { if (!failed && !el('go').disabled) el('trouble').hidden = true; }, 500);
+  var back; el('view').addEventListener('webglcontextlost', function () { back = setTimeout(function () { trouble('The phone ran low on memory and closed the 3D street. Close other apps and try again.', 'webglcontextlost'); }, 4000); });
+  el('view').addEventListener('webglcontextrestored', function () { clearTimeout(back); });
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 import * as T from '../lib/three.module.js';
 import { buildWorld, buildLot, person, vehicle, ankara, MAMA, BABA, BISI } from './world.js';
 import { FOODS, THINGS, NUMBERS, SAY, GUIDE } from './words.js';
-import { startAudio, setSound, tuneAudio, speak, hush, canSay, voiceLength, sfx, accents, voiceCredit } from './audio.js';
+import { startAudio, fetchVoices, setSound, tuneAudio, speak, hush, canSay, voiceLength, sfx, accents, voiceCredit } from './audio.js';
 import { CONTACTS, TALKS, portraits } from './phone.js';
 import * as Jam from './jam-rules.js';
 import * as Ayo from './ayo-rules.js';
@@ -444,4 +444,5 @@ $('wordsBtn').onclick = () => {
 };
 $('bookClose').onclick = () => { $('book').hidden = true; };
 $('again').onclick = () => { if (mode !== 'walk') return; save.done = [0, 0, 0]; keep(); W.lit = [0, 0, 0]; W.flow = false; hud(); $('settings').hidden = true; };
+fetchVoices(set);
 window.learnPlay = { step, save, W, PEOPLE, get mode() { return mode; }, get state() { return state; }, get game() { return game; }, get me() { return me; }, cam, renderer, scene, foodAt, world, lot, Jam, Ayo, get goal() { return goal; }, get job() { return job; }, LEVELS, set, ring: i => ring(CONTACTS[i]), get lvl() { return lvl; } }; // for testing

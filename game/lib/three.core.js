@@ -3,6 +3,7 @@
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
+// Changed for this game: six "static { }" blocks became static fields, so iPhones and iPads from before iOS 16.4 can load it.
 const REVISION = '188';
 
 /**
@@ -3093,7 +3094,7 @@ const MathUtils = {
  */
 class Vector2 {
 
-	static {
+	static _flag = ( () => {
 
 		/**
 		 * This flag can be used for type testing.
@@ -3104,7 +3105,7 @@ class Vector2 {
 		 */
 		this.prototype.isVector2 = true;
 
-	}
+	} )();
 
 	/**
 	 * Constructs a new 2D vector.
@@ -4864,7 +4865,7 @@ class Quaternion {
  */
 class Vector3 {
 
-	static {
+	static _flag = ( () => {
 
 		/**
 		 * This flag can be used for type testing.
@@ -4875,7 +4876,7 @@ class Vector3 {
 		 */
 		this.prototype.isVector3 = true;
 
-	}
+	} )();
 
 	/**
 	 * Constructs a new 3D vector.
@@ -6127,7 +6128,7 @@ const _quaternion$5 = /*@__PURE__*/ new Quaternion();
  */
 class Matrix3 {
 
-	static {
+	static _flag = ( () => {
 
 		/**
 		 * This flag can be used for type testing.
@@ -6138,7 +6139,7 @@ class Matrix3 {
 		 */
 		this.prototype.isMatrix3 = true;
 
-	}
+	} )();
 
 	/**
 	 * Constructs a new 3x3 matrix. The arguments are supposed to be
@@ -8163,7 +8164,7 @@ Texture.DEFAULT_ANISOTROPY = 1;
  */
 class Vector4 {
 
-	static {
+	static _flag = ( () => {
 
 		/**
 		 * This flag can be used for type testing.
@@ -8174,7 +8175,7 @@ class Vector4 {
 		 */
 		this.prototype.isVector4 = true;
 
-	}
+	} )();
 
 	/**
 	 * Constructs a new 4D vector.
@@ -10137,7 +10138,7 @@ class WebGL3DRenderTarget extends WebGLRenderTarget {
  */
 class Matrix4 {
 
-	static {
+	static _flag = ( () => {
 
 		/**
 		 * This flag can be used for type testing.
@@ -10148,7 +10149,7 @@ class Matrix4 {
 		 */
 		this.prototype.isMatrix4 = true;
 
-	}
+	} )();
 
 	/**
 	 * Constructs a new 4x4 matrix. The arguments are supposed to be
@@ -58080,7 +58081,7 @@ class Cylindrical {
  */
 class Matrix2 {
 
-	static {
+	static _flag = ( () => {
 
 		/**
 		 * This flag can be used for type testing.
@@ -58091,7 +58092,7 @@ class Matrix2 {
 		 */
 		this.prototype.isMatrix2 = true;
 
-	}
+	} )();
 
 	/**
 	 * Constructs a new 2x2 matrix. The arguments are supposed to be

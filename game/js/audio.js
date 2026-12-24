@@ -64,6 +64,15 @@ async function find(lang, id) {
   return null;
 }
 const get = (lang, id) => { const u = name(lang, id); return (cache[u] ||= find(lang, id).then(c => { if (c) length[u] = c.len; else delete cache[u]; return c; })); };
+// On slow internet the whole pack takes a while, so a line she is waiting for is also fetched by itself. The first to arrive is used.
+async function part(lang, id) {
+  const p = pack(lang), c = clip(p, id), u = name(lang, id); if (!c || mine(lang, id)) return null;
+  const r = await fetch(`voices/computer/${made.packs[p].file}`, { headers: { Range: `bytes=${c[0]}-${c[0] + c[1] - 1}` }, cache: 'no-store' }); if (!r.ok) return null;
+  const b = await r.arrayBuffer(), t = trim(await ctx.decodeAudioData(r.status === 206 ? b : b.slice(c[0], c[0] + c[1]))); length[u] = t.len; cache[u] = Promise.resolve(t); return t;
+}
+function soon(lang, id) { const a = get(lang, id); if (length[name(lang, id)]) return a; const b = part(lang, id).catch(() => null); return Promise.race([a.then(c => c || b), b.then(c => c || a)]); }
+// Starts the voices downloading while she is still typing her name.
+export async function fetchVoices(s) { set = { ...s }; await listed; for (const l of set.hear === 'en' ? ['en'] : set.hear === 'yo' ? ['yo'] : ['yo', 'en']) { const id = Object.keys(made.packs[pack(l)]?.at || {})[0]; if (id) await slice(pack(l), id).catch(() => {}); } }
 export const accents = () => listed.then(() => Object.keys(made.en));
 export const voiceCredit = () => listed.then(() => made.credit || '');
 function trim(buf) { // skips the silence some voices leave at either end, and brings them all to the same loudness
@@ -91,7 +100,7 @@ export function hush() { turn++; if (!ctx) return; for (const s of talking) { tr
 // Says a line and resolves with how many seconds it will take.
 export async function speak(w) {
   hush(); if (!ctx || !on) return 0;
-  const asked = turn; await listed; const p = plan(w), got = await Promise.all(p.map(([l, id]) => (has(l, id) ? get(l, id) : null)));
+  const asked = turn; await listed; const p = plan(w), got = await Promise.all(p.map(([l, id]) => (has(l, id) ? soon(l, id) : null)));
   if (asked !== turn) return 0;
   const now = ctx.currentTime; let t = now + 0.03, lang = p[0]?.[0];
   p.forEach(([l, , text], i) => {
