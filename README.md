@@ -49,7 +49,7 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
 - **Accounts are a must:** with `must: true` in `game/js/account-config.js`, a visitor can try the game for three minutes (`free`), then a
   grown-up has to make an account or log in. It only works while `open` is true. If the accounts cannot be reached, she can carry on.
 - **Who plays:** the list `players` in the schema `owner_only` of the Supabase project, set up with `tools/players.sql`. Only the owner can see it.
-- **Preview of the link:** the picture is `game/share.jpg` (1200 × 630), and the words are the `og:` lines at the top of `game/index.html`.
+- **Preview of the link:** the picture is `game/preview.jpg` (1200 × 630), and the words are the `og:` lines at the top of `game/index.html`.
 - **Pop-ups:** `game/js/popups.js` puts an X on each one. A new pop-up needs the class `over` and `data-out` on its closing button.
 - **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
 - **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles), `node tools/test-voices.mjs`

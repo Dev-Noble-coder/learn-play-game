@@ -111,7 +111,7 @@ export function places(kit) {
     });
   }
   async function chooseStory() {
-    speak(line('grace-which')); const n = await sheet('Which story shall we hear?', STORIES.map(s => ({ name: s.name, note: save.stories[s.id] ? `★ ${s.from}` : s.from, pic: () => cover(s.id) })), 'Stand up'); camera?.r.dispose(); camera?.r.forceContextLoss(); camera = null; return n;
+    speak(line('grace-which')); const n = await sheet('Which Bible story shall we hear?', STORIES.map(s => ({ name: s.name, note: save.stories[s.id] ? `★ ${s.from}` : s.from, pic: () => cover(s.id) })), 'Stand up'); camera?.r.dispose(); camera?.r.forceContextLoss(); camera = null; return n;
   }
   async function bible() {
     const pray = on => { for (const p of [room.grace, kit.me, ...room.kids]) p.act = on ? 'pray' : null; };
@@ -252,7 +252,7 @@ export function places(kit) {
   const setUp = {
     church() {
       const R = churchRoom(); R.host = R.grace; scene.add(R.g); cast(R); Object.assign(faces, portraits({ grace: R.grace }));
-      R.spots = [{ name: 'Aunty Grace', label: 'Sit down for a story', at: R.grace.position, stand: V(-2.4, 0, -3.3), r: 1.5, hit: [R.grace], act: () => sitDown() }, { name: 'Music', label: 'Play music', at: R.keys.position, stand: V(3.7, 0, -3.3), r: 1.5, hit: [R.keys, ...R.drums], act: music }];
+      R.spots = [{ name: 'Aunty Grace', label: 'Sit down for a Bible story', at: R.grace.position, stand: V(-2.4, 0, -3.3), r: 1.5, hit: [R.grace], act: () => sitDown() }, { name: 'Music', label: 'Play music', at: R.keys.position, stand: V(3.7, 0, -3.3), r: 1.5, hit: [R.keys, ...R.drums], act: music }];
       return R;
     },
     school() {
