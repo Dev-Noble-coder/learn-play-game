@@ -39,9 +39,9 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
   `must: false` the game only suggests it, at most three times, after some beads). They confirm their email address by tapping a link, and can ask for a new password.
   `game/js/account-config.js` holds the project's address and its **publishable** key (never the secret key). While `open` is
   `false` there, nobody is asked to join; add `?accounts` to the game's link to try it. `tools/accounts.sql` sets the project up
-  (already done), and `tools/accounts-check.sql` checks that families cannot reach each other's games. Before setting `open` to
-  `true`, the project needs the game's web addresses (Authentication, URL Configuration) and an email service (Authentication,
-  Emails, SMTP). To try everything without the project: `node tools/mock-accounts.mjs`.
+  (already done), and `tools/accounts-check.sql` checks that families cannot reach each other's games. `open` is `true`
+  since 24 December 2026: the project knows the game's web addresses (Authentication, URL Configuration) and sends its emails through
+  Gmail with an app password (Authentication, Emails, SMTP), at most 30 an hour (Authentication, Rate Limits). To try everything without the project: `node tools/mock-accounts.mjs`.
 - **Tutorial:** Kẹ́mi shows new players around by letting them do things. It starts by itself for somebody who has never played, and
   again with "How to play". Her lines are in `game/js/tour-words.js`, the steps in `game/js/tour.js`.
 - **Tell us how to improve the game:** in Settings and at the end of the tutorial. Messages go to the table `feedback` in the
