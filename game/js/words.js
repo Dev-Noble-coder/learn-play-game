@@ -19,6 +19,9 @@ export const THINGS = {
   igi:    { yo: 'igi', en: 'tree' },
   oko:    { yo: 'ọkọ̀', en: 'car or bus' },
   ewure:  { yo: 'ewúrẹ́', en: 'goat' },
+  soosi:  { yo: 'ṣọ́ọ̀ṣì', en: 'church' },
+  ileiwe: { yo: 'ilé ìwé', en: 'school' },
+  ore:    { yo: 'ọ̀rẹ́', en: 'friend' },
 };
 export const NUMBERS = ['ọ̀kan', 'èjì', 'ẹ̀ta', 'ẹ̀rin', 'àrún', 'ẹ̀fà', 'èje', 'ẹ̀jọ', 'ẹ̀sán', 'ẹ̀wá', 'ọ̀kànlá', 'èjìlá'];
 export const SAY = {

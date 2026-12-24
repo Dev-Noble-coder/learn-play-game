@@ -1,6 +1,6 @@
 // The street itself: ground, houses, sky, string lights, traffic, people and fireworks.
 import * as T from '../lib/three.module.js';
-import { mesh, box, ball, tube, mat, bake, canvasTex, sign, ankara, person, vehicle, shadeTree, palms, goat, house, food } from './models.js';
+import { mesh, box, ball, tube, mat, bake, canvasTex, sign, ankara, person, vehicle, shadeTree, palms, goat, house, food, frontage } from './models.js';
 import { FOODS } from './words.js';
 
 const C = c => new T.Color(c);
@@ -47,16 +47,18 @@ export function buildWorld(scene) {
   /* houses and skyline */
   W.houses = [
     { w: 7, h: 5.8, wall: '#f2a65a', trim: '#fff3df', roof: '#b4513a', name: 'TAILOR', bg: '#7b2d5c', fg: '#ffe9f2' },
-    { w: 8, h: 8.7, wall: '#7cc4b8', trim: '#fdf8ec', roof: 'flat', tank: 1, balcony: 1 },
+    { w: 8, door: 'church' },
     { w: 7, h: 5.8, wall: '#ef7f6d', trim: '#ffeede', roof: '#a8472f', name: 'BUKA', bg: '#ffd23c', fg: '#17130f' },
     { w: 8.4, h: 8.7, wall: '#ffd36b', trim: '#ffffff', roof: '#b4513a', balcony: 1, name: 'ILÉ AYÒ', bg: '#1f6f54', fg: '#fff6d8' },
     { w: 7, h: 5.8, wall: '#8bb6e0', trim: '#ffffff', roof: 'flat', tank: 1, name: 'BARBER', bg: '#d8322c', fg: '#ffffff' },
     { w: 8, h: 8.7, wall: '#f4c3b2', trim: '#fff8ee', roof: '#9d4630', balcony: 1 },
-    { w: 7, h: 5.8, wall: '#a9cf8b', trim: '#fffbe9', roof: '#b4513a', name: 'BREAD', bg: '#6a3b1f', fg: '#ffe3a6' },
+    { w: 9, door: 'school' },
     { w: 8, h: 8.7, wall: '#e8965a', trim: '#fff1dd', roof: 'flat', tank: 1, balcony: 1 },
   ];
-  let x = -31.5; const glows = [];
-  W.houses.forEach((o, i) => { const g = house(o, i + 1); g.position.set(x + o.w / 2, 0, -8.6); street.add(g); glows.push(g.glow); g.userData.word = 'ile'; g.userData.lift = o.h * 0.6; W.words.push(g); x += o.w + 0.55; });
+  let x = -31.5; const glows = []; W.doors = {};
+  W.houses.forEach((o, i) => {
+    if (o.door) { const g = frontage(o.door); g.position.set(x + o.w / 2, 0.02, -8.6); street.add(g); glows.push(g.glow); if (g.glow2 !== g.glow) glows.push(g.glow2); W.doors[o.door] = { id: o.door, g, at: g.position.clone(), doors: g.doors }; x += o.w + 0.55; return; }
+    const g = house(o, i + 1); g.position.set(x + o.w / 2, 0, -8.6); street.add(g); glows.push(g.glow); g.userData.word = 'ile'; g.userData.lift = o.h * 0.6; W.words.push(g); x += o.w + 0.55; });
   const far = new T.Group(); street.add(far);
   for (let i = 0; i < 34; i++) { const h = 11 + ((i * 7919) % 17), w = 4 + (i * 31) % 5; box(w, h, 4, ['#c9a7a0', '#b99aa6', '#d2b19d'][i % 3], -78 + i * 4.8, h / 2, -40 - (i % 4) * 7, far).castShadow = false; }
   bake(far).children.forEach(m => { m.castShadow = m.receiveShadow = false; });
@@ -120,7 +122,7 @@ export function buildWorld(scene) {
   const bulbs = [], poles = new T.Group(); street.add(poles);
   const wire = new T.LineBasicMaterial({ color: '#3a2f3a' }), col = ['#ffd23c', '#ff4d6a', '#4fe08a', '#5ec3ff', '#ff9a3c'].map(C);
   const strand = (a, b, n, sag, k) => { const pts = []; for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2), p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; pts.push(p); if (i % 2) bulbs.push({ p: p.clone().setY(p.y - 0.11), k, c: col[bulbs.length % 5], s: Math.random() * 7 }); } street.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), wire)); };
-  const V = (a, b, c) => new T.Vector3(a, b, c), px = [-28, -21, -14, -4.6, 3.4, 12.6, 20.5, 28], group = v => (v < -4.7 ? 0 : v < 12 ? 1 : 2);
+  const V = (a, b, c) => new T.Vector3(a, b, c), px = [-28, -23.6, -14, -4.6, 3.4, 12.6, 18, 27.6], group = v => (v < -4.7 ? 0 : v < 12 ? 1 : 2);
   px.forEach((p, i) => {
     for (const z of [-3.75, 5.2]) { tube(0.06, 0.08, 5.6, '#7d5a44', p, 2.8, z, poles, 10); ball(0.12, '#ffd23c', p, 5.65, z, poles); solid(p, z, 0.18); }
     strand(V(p, 5.5, -3.75), V(p, 5.5, 5.2), 13, 1.1, group(p));

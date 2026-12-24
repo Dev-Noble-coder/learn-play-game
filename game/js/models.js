@@ -72,6 +72,10 @@ export function ankara([a, b, c], kind = 0) {
 }
 
 /* ---------- people ---------- */
+// What the arms can do besides walking and waving: [how far forward, how far out] at time t.
+const ACTS = { clap: t => [-1.25, -0.22 + Math.abs(Math.sin(t * 7)) * 0.55], pray: () => [-1.5, -0.34], hide: () => [-2.35, -0.3], cheer: t => [0, 2.5 + Math.sin(t * 10) * 0.25], read: () => [-0.95, -0.12] };
+// The school uniform: checked cloth.
+let check; export const uniform = () => (check ||= new T.MeshLambertMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(43,111,190,.5)'; g.fillRect(0, 0, 32, 64); g.fillRect(0, 0, 64, 32); }, [14, 5]) }));
 export function person(o) {
   const g = new T.Group(), skin = o.skin, H = new T.Group(), torso = new T.Group();
   g.add(torso); torso.add(H); H.position.y = 1.12;
@@ -120,10 +124,17 @@ export function person(o) {
     cap(0.375, hair, -0.4, 0.5);
     tube(0.39, 0.36, 0.17, o.hat, 0, 0.45, -0.02, H, 24);
     const v = tube(0.27, 0.27, 0.03, '#17130f', 0, 0.38, 0.22, H, 24); v.scale.set(1.05, 1, 0.8); v.rotation.x = 0.16;
+  } else if (o.hair === 'scarf') { // a scarf over the hair and round the neck
+    cap(0.4, o.scarf, -0.32, 0.56); mesh(new T.TorusGeometry(0.335, 0.075, 10, 30), o.scarf, 0, 0.19, 0.09, H); ball(0.31, o.scarf, 0, -0.1, -0.06, H).scale.set(1.16, 0.72, 0.92);
+  } else if (o.hair === 'long') {
+    cap(0.385, hair, -0.42, 0.56); ball(0.3, hair, 0, 0.02, -0.17, H).scale.set(1.12, 1.15, 0.62);
   } else {
     cap(0.378, hair, -0.4, 0.5);
     if (o.hair === 'bun') ball(0.18, hair, 0, 0.62, -0.1, H);
   }
+  if (o.beard) { for (const x of [-0.2, -0.1, 0, 0.1, 0.2]) ball(0.085, o.beard, x, -0.05 + Math.abs(x) * 0.5, 0.265 - Math.abs(x) * 0.45, H); }
+  if (o.glasses) { for (const s of [-1, 1]) mesh(new T.TorusGeometry(0.092, 0.013, 8, 22), o.glasses, s * 0.135, 0.215, 0.35, H).rotation.y = s * 0.3; box(0.08, 0.018, 0.018, o.glasses, 0, 0.225, 0.37, H); }
+  if (o.crown) { tube(0.27, 0.25, 0.16, o.crown, 0, 0.6, -0.02, H, 24); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; mesh(new T.ConeGeometry(0.07, 0.16, 8), o.crown, Math.cos(a) * 0.23, 0.74, -0.02 + Math.sin(a) * 0.23, H); ball(0.03, '#e8344e', Math.cos(a) * 0.265, 0.6, -0.02 + Math.sin(a) * 0.265, H); } }
   if (o.tray) {
     tube(0.42, 0.36, 0.07, '#c9ccd1', 0, 0.68, 0, H, 24);
     for (let i = 0; i < 12; i++) ball(0.1, i % 3 ? '#ff9124' : '#ffa942', Math.cos(i * 2.4) * 0.09 * Math.sqrt(i), 0.77 + (i < 4 ? 0.09 : 0), Math.sin(i * 2.4) * 0.09 * Math.sqrt(i), H);
@@ -148,12 +159,13 @@ export function person(o) {
       arm.rotation.x = -a * s * 0.8;
       arm.rotation.z = s * (0.28 + Math.sin(t * 2) * 0.025);
       if (s > 0 && wave) { arm.rotation.z = 0.28 + wave * (2.25 + Math.sin(t * 9) * 0.28); }
+      const A = ACTS[g.act]; if (A) { const [x, z] = A(t); arm.rotation.x = x; arm.rotation.z = s * z; }
     }
     torso.position.y = Math.abs(Math.cos(t * 10)) * 0.05 * walk;
     torso.scale.y = 1 + Math.sin(t * 2.2) * 0.012 * (1 - walk);
     H.rotation.z = Math.sin(t * 1.3) * 0.035;
   };
-  g.sit = () => { g.sitting = true; g.limbs.forEach(l => { l.leg.rotation.x = -1.45; }); };
+  g.sit = () => { g.sitting = true; g.limbs.forEach(l => { l.leg.rotation.x = -1.45; }); }; g.stand = () => { g.sitting = false; };
   return g;
 }
 
@@ -330,4 +342,47 @@ export function food(k) {
   else if (k === 'epa') [[-0.17, 0.09, 0.4], [0.13, 0.12, -0.5], [0, -0.09, 0.1], [0.2, -0.1, 1], [-0.2, -0.13, -0.8]].forEach(([x, z, r]) => { const p = new T.Group(); p.position.set(x, 0.085, z); p.rotation.y = r; g.add(p); ball(0.088, '#d9a565', -0.07, 0, 0, p); ball(0.082, '#cf9757', 0.075, 0, 0, p); });
   else { ball(0.2, '#6b452c', -0.13, 0.2, -0.05, g); for (const [x, y] of [[-0.17, 0.27], [-0.09, 0.27], [-0.13, 0.2]]) ball(0.026, '#2f1d12', x, y, 0.13, g); const c = new T.Group(); c.position.set(0.2, 0.15, 0.1); c.rotation.set(0.95, 0, -0.3); g.add(c); mesh(new T.SphereGeometry(0.17, 20, 10, 0, 7, Math.PI / 2, Math.PI / 2), '#6b452c', 0, 0, 0, c); mesh(new T.TorusGeometry(0.147, 0.026, 8, 24), '#fffaf0', 0, 0, 0, c).rotation.x = Math.PI / 2; tube(0.14, 0.14, 0.01, '#e4f1f0', 0, -0.02, 0, c, 22); }
   return bake(g);
+}
+
+/* ---------- buildings she can go into ---------- */
+// Two doors that swing open. set(0) is shut and set(1) is wide open.
+export function doorway(parent, x, z, half, h, leaf, frame, round = false) {
+  const g = new T.Group(); g.position.set(x, 0, z); parent.add(g); const f = new T.Group(); g.add(f);
+  for (const s of [-1, 1]) box(0.16, h, 0.5, frame, s * (half + 0.08), h / 2, 0, f); if (round) { const a = mesh(new T.TorusGeometry(half + 0.08, 0.1, 10, 28, Math.PI), frame, 0, h, 0, f); a.scale.z = 2.2; } else box(half * 2 + 0.32, 0.18, 0.5, frame, 0, h + 0.09, 0, f); bake(f);
+  const wings = [-1, 1].map(s => { const w = new T.Group(); w.position.set(s * half, 0, 0); g.add(w); box(half - 0.02, h - 0.03, 0.09, leaf, -s * half / 2, h / 2, 0, w, 0.02); for (const y of [0.28, 0.7]) for (const k of [-1, 1]) box(half * 0.62, h * 0.28, 0.03, frame, -s * half / 2, h * y, k * 0.045, w, 0.01); for (const k of [-1, 1]) ball(0.055, '#ffd23c', -s * (half - 0.13), h * 0.47, k * 0.1, w); bake(w); return { w, s }; });
+  return { g, x, z, half, set(k) { wings.forEach(({ w, s }) => { w.rotation.y = -s * k * 1.75; }); } };
+}
+// Glass with coloured diamonds and a small picture in the middle.
+export const glass = (what, arch = true, w = 256, h = arch ? 512 : 256) => canvasTex(w, h, g => {
+  const r = w / 2; g.beginPath(); if (arch) { g.moveTo(8, h - 8); g.lineTo(8, r); g.arc(r, r, r - 8, Math.PI, 0); g.lineTo(w - 8, h - 8); g.closePath(); } else g.arc(r, r, r - 8, 0, 7); g.save(); g.clip();
+  const C = ['#ffd23c', '#e8344e', '#2b9fc4', '#35b56a', '#8a5ad8', '#ff8a1f'], n = w / 4; for (let y = -n; y < h + n; y += n) for (let x = -n; x < w + n; x += n) { g.fillStyle = C[Math.abs(Math.round(x / n) * 2 + Math.round(y / n) * 3) % 6]; g.beginPath(); g.moveTo(x + n / 2, y); g.lineTo(x + n, y + n / 2); g.lineTo(x + n / 2, y + n); g.lineTo(x, y + n / 2); g.fill(); g.fillStyle = C[Math.abs(Math.round(x / n) + Math.round(y / n) + 4) % 6]; g.beginPath(); g.moveTo(x + n, y + n / 2); g.lineTo(x + n * 1.5, y + n); g.lineTo(x + n, y + n * 1.5); g.lineTo(x + n / 2, y + n); g.fill(); }
+  g.strokeStyle = 'rgba(40,24,16,.75)'; g.lineWidth = 4; for (let k = -h; k < h + w; k += n) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.moveTo(k + h, 0); g.lineTo(k, h); g.stroke(); }
+  const cy = arch ? h * 0.46 : r; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(r, cy, r * 0.56, 0, 7); g.fill(); g.stroke(); g.fillStyle = g.strokeStyle = '#7b2d8b'; g.lineWidth = 9; g.lineCap = g.lineJoin = 'round';
+  if (what === 'cross') { g.fillRect(r - 9, cy - 46, 18, 92); g.fillRect(r - 32, cy - 24, 64, 18); }
+  if (what === 'fish') { g.beginPath(); g.moveTo(r + 44, cy - 24); g.quadraticCurveTo(r - 20, cy + 52, r - 46, cy); g.quadraticCurveTo(r - 20, cy - 52, r + 44, cy + 24); g.stroke(); }
+  if (what === 'dove') { g.beginPath(); g.ellipse(r, cy + 8, 34, 17, 0.2, 0, 7); g.arc(r + 34, cy - 6, 13, 0, 7); g.fill(); g.beginPath(); g.moveTo(r - 18, cy + 4); g.quadraticCurveTo(r - 22, cy - 46, r + 6, cy - 44); g.quadraticCurveTo(r + 16, cy - 16, r + 16, cy + 6); g.fill(); g.beginPath(); g.moveTo(r - 26, cy + 8); g.lineTo(r - 56, cy - 6); g.lineTo(r - 52, cy + 24); g.fill(); }
+  if (what === 'heart') { g.beginPath(); g.moveTo(r, cy + 40); g.bezierCurveTo(r - 70, cy - 10, r - 34, cy - 56, r, cy - 18); g.bezierCurveTo(r + 34, cy - 56, r + 70, cy - 10, r, cy + 40); g.fill(); }
+  g.restore(); g.strokeStyle = '#5a2f1c'; g.lineWidth = 14; g.stroke();
+});
+// The church or the school as seen from the street, with a real opening behind the doors.
+export function frontage(kind) {
+  const g = new T.Group(), solid = new T.Group(), church = kind === 'church', w = church ? 8 : 9, h = church ? 4.4 : 6, half = church ? 0.95 : 1.05, dh = church ? 2.3 : 2.75, wall = church ? '#fff0d9' : '#ffd66e', trim = church ? '#a8472f' : '#2b6cb0', top = church ? h + 3 : h; g.add(solid);
+  const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-half, 0); s.lineTo(-half, dh); if (church) s.absarc(0, dh, half, Math.PI, 0, true); else s.lineTo(half, dh); s.lineTo(half, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); if (church) s.lineTo(0, top); s.lineTo(-w / 2, h); s.closePath();
+  const panes = [], hole = (x, y, a, b, arch) => { const p = new T.Path(); if (b) { p.moveTo(x - a, y); p.lineTo(x + a, y); p.lineTo(x + a, y + b); if (arch) p.absarc(x, y + b, a, 0, Math.PI, false); else p.lineTo(x - a, y + b); p.closePath(); } else p.absarc(x, y, a, 0, 6.2832, false); s.holes.push(p); panes.push([x, b ? y + (b + (arch ? a : 0)) / 2 : y, a * 2, b ? b + (arch ? a : 0) : a * 2, arch, !b]); };
+  if (church) { hole(-2.55, 1.1, 0.55, 1.5, true); hole(2.55, 1.1, 0.55, 1.5, true); hole(0, 4.75, 0.72, 0); } else { for (const x of [-3.2, 3.2]) { hole(x, 1.1, 0.75, 1.25); hole(x, 3.9, 0.75, 1.15); } hole(0, 3.9, 1, 1.15); }
+  mesh(new T.ExtrudeGeometry(s, { depth: 0.35, bevelEnabled: false, curveSegments: 20 }), wall, 0, 0, -0.35, solid);
+  for (const k of [-1, 1]) { box(0.3, h, 5.6, wall, k * (w / 2 - 0.15), h / 2, -3.1, solid); box(0.12, 3.1, 3, '#ffe9c4', k * (half + 0.5), 1.55, -1.85, solid); } box(half * 2 + 1.1, 0.1, 3, '#ffe9c4', 0, 3.35, -1.85, solid); box(half * 2 + 1, 0.12, 3.2, church ? '#a83240' : '#7cc4b8', 0, 0.06, -1.7, solid); box(half * 2 + 0.5, 0.1, 1, church ? '#a83240' : '#7cc4b8', 0, 0.07, 0.5, solid);
+  const warm = mesh(new T.PlaneGeometry(half * 2 + 1, 3.2), new T.MeshBasicMaterial({ color: church ? '#ffdf9e' : '#fff0c0' }), 0, 1.7, -3.3, g); warm.castShadow = false;
+  if (church) {
+    const len = Math.hypot(w / 2, 3) + 0.5, a = Math.atan2(3, w / 2); for (const k of [-1, 1]) { const r = box(len, 0.18, 6.6, trim, k * (w / 4 + 0.05), h + 1.5 + 0.06, -2.9, solid); r.rotation.z = -k * a; }
+    box(1.5, 1.5, 1.5, wall, 0, top + 0.45, -0.95, solid); for (const k of [-1, 1]) box(0.5, 0.8, 1.54, '#5b3524', k * 0.36, top + 0.5, -0.95, solid); const roof = mesh(new T.ConeGeometry(1.25, 1.5, 4), trim, 0, top + 1.95, -0.95, solid); roof.rotation.y = Math.PI / 4; box(0.12, 1, 0.12, '#ffd23c', 0, top + 3.1, -0.95, solid); box(0.6, 0.12, 0.12, '#ffd23c', 0, top + 3.25, -0.95, solid); ball(0.26, '#ffd23c', 0, top + 0.45, -0.15, solid).scale.y = 1.15;
+  } else {
+    box(w + 0.4, 0.35, 6.2, trim, 0, h + 0.1, -2.8, solid, 0.06); box(w + 0.1, 0.16, 0.5, trim, 0, 3.2, -0.05, solid); for (const x of [-1.5, 1.5]) tube(0.13, 0.15, 3.15, '#ffffff', x, 1.6, 0.75, solid); box(3.6, 0.2, 1.5, trim, 0, 3.25, 0.45, solid, 0.04);
+    tube(0.055, 0.055, 3.4, '#e9edf0', 3.2, h + 1.7, -0.6, solid, 10); for (const [i, c] of ['#1f8a4c', '#ffffff', '#1f8a4c'].entries()) box(0.5, 0.95, 0.04, c, 3.5 + i * 0.5, h + 2.8, -0.6, solid);
+  }
+  g.updateMatrixWorld(true); bake(solid);
+  const mat1 = (map, e = 0) => new T.MeshLambertMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: e, transparent: church, side: T.DoubleSide }), tex = church ? glass('cross') : canvasTex(128, 96, c => { c.fillStyle = '#3d6675'; c.fillRect(0, 0, 128, 96); c.fillStyle = '#83b3c2'; for (let i = 0; i < 6; i++) c.fillRect(4, 5 + i * 15, 120, 9); c.fillStyle = '#ffffff'; c.fillRect(61, 0, 6, 96); }), pane = mat1(tex), rose = church ? mat1(glass('dove', false)) : pane;
+  for (const [x, y, a, b, , round] of panes) { const p = mesh(new T.PlaneGeometry(a + 0.06, b + 0.06), round ? rose : pane, x, y, -0.2, g); p.castShadow = false; }
+  const name = mesh(new T.BoxGeometry(church ? 3.3 : 5.2, church ? 0.62 : 0.8, 0.1), sign(church ? 'ṢỌ́Ọ̀ṢÌ  CHURCH' : 'ILÉ ÌWÉ  SCHOOL', church ? '#7b2430' : '#2b6cb0', '#ffffff', 640, church ? 120 : 98), 0, church ? 3.62 : 5.52, church ? 0.06 : 0.08, g); name.castShadow = false;
+  g.glow = pane; g.glow2 = rose; g.doors = doorway(g, 0, -0.16, half, dh, church ? '#8f4a2a' : '#1f8a70', church ? '#fff6e6' : '#ffffff', church); g.w = w; return g;
 }

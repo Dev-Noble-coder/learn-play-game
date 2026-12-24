@@ -12,15 +12,16 @@ export const CONTACTS = [
 ];
 
 // Takes one picture of each person for the phone screen.
-export function portraits(W) {
+export function portraits(people) {
   const faces = {}, r = new T.WebGLRenderer({ antialias: true, alpha: true }), s = new T.Scene(), c = new T.PerspectiveCamera(30, 1, 0.1, 20);
   r.setSize(180, 180, false); s.add(new T.HemisphereLight('#ffffff', '#c99a6c', 2.6)); const l = new T.DirectionalLight('#fff0d2', 2.2); l.position.set(-2, 3, 4); s.add(l);
-  const extra = {
+  people = { ...people };
+  if (people.mama) Object.assign(people, {
     agba: person({ skin: '#6b4129', cloth: ankara(['#7b2430', '#ffd23c', '#ffffff'], 0), hair: 'gele', gele: '#c9a227', beads: '#ffffff', hairColor: '#d9d4cf' }),
     kemi: person({ skin: '#86543a', cloth: ankara(['#ff8a1f', '#ffffff', '#2b9fc4'], 1), hair: 'bun', beads: '#ff5d73' }),
-  };
+  });
   const shoot = (id, p) => { const home = p.parent, at = p.position.clone(), ry = p.rotation.y, k = p.scale.x; s.add(p); p.position.set(0, 0, 0); p.rotation.y = 0.2; p.scale.setScalar(1); c.position.set(0, 1.45, 3.3); c.lookAt(0, 1.33, 0); r.render(s, c); faces[id] = r.domElement.toDataURL(); s.remove(p); p.position.copy(at); p.rotation.y = ry; p.scale.setScalar(k); home?.add(p); };
-  shoot('mama', W.mama); shoot('baba', W.baba); shoot('bisi', W.bisi); shoot('agba', extra.agba); shoot('kemi', extra.kemi);
+  for (const id in people) shoot(id, people[id]);
   r.dispose(); r.forceContextLoss(); return faces;
 }
 

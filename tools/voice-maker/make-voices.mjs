@@ -7,6 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { VOICES, GUIDE, english } from '../../game/js/words.js';
+import { CHURCH } from '../../game/js/stories.js';
+import { SCHOOL } from '../../game/js/friends.js';
 
 const at = p => fileURLToPath(new URL(p, import.meta.url)), out = at('../../game/voices/computer/'), madeFile = at('made.json');
 const made = existsSync(madeFile) ? JSON.parse(readFileSync(madeFile, 'utf8')) : {}, keep = () => writeFileSync(madeFile, JSON.stringify(made, null, 1) + '\n');
@@ -15,15 +17,19 @@ const KEY = process.env.SPITCH_API_KEY || typed.SPITCH_API_KEY, SPITCH_URL = pro
 
 const yoruba = VOICES.flatMap(g => g.lines.map(l => ({ id: l.id, who: g.id, text: l.yo })));
 const spoken = [...VOICES.flatMap(g => g.lines.map(l => ({ id: l.id, who: g.id, text: english(l) }))), ...Object.entries(GUIDE).map(([id, text]) => ({ id, who: id.split('-')[0], text }))];
+// The church and the school have sound files of their own, which are only downloaded when she goes inside.
+const ROOMS = Object.fromEntries(Object.entries({ church: CHURCH, school: SCHOOL }).map(([k, all]) => [k, Object.entries(all).map(([id, text]) => ({ id, who: id.split('-')[0], text }))]));
 
 /* ---------- who has which voice ---------- */
 // Meta has one voice, so each person gets their own pitch. The other lists are [voice, pitch] or, for Microsoft, [voice, pitch, speed].
 const META = { mama: 1.34, baba: 0.95, bisi: 1.44, agba: 1.2, kemi: 1.64, street: 1.5 };
-const SPITCH = { mama: ['funmi', 1], baba: ['segun', 1], bisi: ['sade', 1], agba: ['funmi', 0.9], kemi: ['sade', 1.2], street: ['sade', 1.08] };
-const ms = (f, m, more) => ({ mama: [f, '-4Hz', '-10%'], baba: [m, '-10Hz', '-12%'], bisi: [f, '+14Hz', '-2%'], agba: [f, '-22Hz', '-20%'], kemi: [f, '+45Hz', '+0%'], street: [f, '+28Hz', '-8%'], ...more });
+const SPITCH = { mama: ['funmi', 1], baba: ['segun', 1], bisi: ['sade', 1], agba: ['funmi', 0.9], kemi: ['sade', 1.2], street: ['sade', 1.08],
+  grace: ['funmi', 1.06], bello: ['sade', 0.94], tobi: ['femi', 1.3], zainab: ['funmi', 1.24], chidi: ['segun', 1.36] };
+const ms = (f, m, more) => ({ mama: [f, '-4Hz', '-10%'], baba: [m, '-10Hz', '-12%'], bisi: [f, '+14Hz', '-2%'], agba: [f, '-22Hz', '-20%'], kemi: [f, '+45Hz', '+0%'], street: [f, '+28Hz', '-8%'],
+  grace: [f, '+4Hz', '-12%'], bello: [f, '-10Hz', '-8%'], tobi: [m, '+52Hz', '+2%'], zainab: [f, '+34Hz', '-4%'], chidi: [m, '+70Hz', '-2%'], ...more });
 const MICROSOFT = {
   ng: ms('en-NG-EzinneNeural', 'en-NG-AbeoNeural'), ke: ms('en-KE-AsiliaNeural', 'en-KE-ChilembaNeural'), za: ms('en-ZA-LeahNeural', 'en-ZA-LukeNeural'), gb: ms('en-GB-HollieNeural', 'en-GB-OliverNeural'),
-  us: ms('en-US-AvaNeural', 'en-US-ChristopherNeural', { kemi: ['en-US-AnaNeural', '+0Hz', '-6%'], street: ['en-US-AnaNeural', '-8Hz', '-12%'] }),
+  us: ms('en-US-AvaNeural', 'en-US-ChristopherNeural', { kemi: ['en-US-AnaNeural', '+0Hz', '-6%'], street: ['en-US-AnaNeural', '-8Hz', '-12%'], zainab: ['en-US-AnaNeural', '-14Hz', '-8%'] }),
 };
 /* ---------- sound tools ---------- */
 // Makes speech longer without changing its pitch, by overlapping small pieces that line up well.
@@ -87,7 +93,8 @@ async function pack(name, maker, lines, cast) {
   if (need.length) { await MAKE[maker](need, save, dir); await rest(0); keep(); }
   console.log(`${name}: made ${n}, ${lines.length - need.length} already done${n < need.length ? `, ${need.length - n} still missing` : ''}`);
 }
-const recipes = {}, want = [['yo-meta', 'meta', yoruba, META], ...Object.keys(MICROSOFT).map(a => [`en-${a}-microsoft`, 'microsoft', spoken, MICROSOFT[a]]), ['yo-spitch', 'yoSpitch', yoruba, SPITCH], ['en-ng-spitch', 'enSpitch', spoken.map(l => ({ ...l, slow: l.text.split(' ').length < 3 })), SPITCH] /* one or two words go by too fast otherwise */];
+const recipes = {}, want = [['yo-meta', 'meta', yoruba, META], ...Object.keys(MICROSOFT).map(a => [`en-${a}-microsoft`, 'microsoft', spoken, MICROSOFT[a]]), ['yo-spitch', 'yoSpitch', yoruba, SPITCH], ['en-ng-spitch', 'enSpitch', spoken.map(l => ({ ...l, slow: l.text.split(' ').length < 3 })), SPITCH] /* one or two words go by too fast otherwise */,
+  ...Object.entries(ROOMS).flatMap(([room, lines]) => [...Object.keys(MICROSOFT).map(a => [`en-${a}-microsoft-${room}`, 'microsoft', lines, MICROSOFT[a]]), [`en-ng-spitch-${room}`, 'enSpitch', lines, SPITCH]])];
 for (const [name, maker, lines, cast] of want) {
   recipes[name] = Object.fromEntries(lines.map(l => [l.id, recipe(l, cast)]));
   if (maker.endsWith('Spitch') && !KEY) console.log(`${name}: no Spitch key in voice-keys.txt`); else await pack(name, maker, lines, cast);
@@ -102,7 +109,8 @@ for (const n of Object.values(SPARE)) if (share(n) < 1) console.log(`  Careful: 
 const choseMeta = was.yo === 'yo-meta' && was.packs['yo-spitch']; // someone preferred it in the blind test, so keep it
 if (share('yo-spitch') >= 0.9 && !choseMeta) list.yo = 'yo-spitch';
 for (const a of ['ng', 'gb', 'us', 'ke', 'za']) { const n = [`en-${a}-spitch`, `en-${a}-microsoft`].find(n => recipes[n] && share(n) >= 0.9); if (n) list.en[a] = n; }
-for (const n of new Set([...Object.values(SPARE), ...(share('yo-spitch') >= 0.9 ? ['yo-spitch'] : []), ...Object.values(list.en)])) {
+const inUse = [...Object.values(SPARE), ...(share('yo-spitch') >= 0.9 ? ['yo-spitch'] : []), ...Object.values(list.en)], inRooms = inUse.flatMap(n => Object.keys(ROOMS).map(room => `${n}-${room}`)).filter(n => recipes[n] && share(n) >= 0.9); // a room without its own Spitch voices uses the default ones
+for (const n of new Set([...inUse, ...inRooms])) {
   const parts = [], where = {}; let p = 0; for (const id of good(n)) { const b = readFileSync(at(`clips/${n}/${id}.mp3`)); where[id] = [p, b.length]; p += b.length; parts.push(b); }
   const all = Buffer.concat(parts), file = `${n}.${createHash('sha256').update(all).digest('hex').slice(0, 8)}.mp3`; list.packs[n] = { file, at: where }; if (!existsSync(out + file)) writeFileSync(out + file, all);
 }

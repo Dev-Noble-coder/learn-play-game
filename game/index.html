@@ -17,6 +17,13 @@
 <link rel="modulepreload" href="js/levels.js">
 <link rel="modulepreload" href="js/jam-rules.js">
 <link rel="modulepreload" href="js/ayo-rules.js">
+<link rel="modulepreload" href="js/inside.js">
+<link rel="modulepreload" href="js/rooms.js">
+<link rel="modulepreload" href="js/scenes.js">
+<link rel="modulepreload" href="js/stories.js">
+<link rel="modulepreload" href="js/friends.js">
+<link rel="modulepreload" href="js/school-rules.js">
+<link rel="modulepreload" href="js/path.js">
 <link rel="modulepreload" href="lib/RoundedBoxGeometry.js">
 <link rel="modulepreload" href="lib/BufferGeometryUtils.js">
 </head>
@@ -57,7 +64,9 @@
     <h2>My words</h2>
     <p id="bookNote"></p>
     <ul id="bookList"></ul>
-    <div class="row"><button id="bookClose">Back to the street</button></div>
+    <h3 id="verseHead" hidden>My Bible verses</h3>
+    <ul id="verseList"></ul>
+    <div class="row"><button id="bookClose">Close</button></div>
   </div>
 </section>
 
@@ -67,6 +76,14 @@
     <ul id="contacts"></ul>
     <p>This is a pretend phone. It only calls people in the game.</p>
     <button id="phoneClose">Put it away</button>
+  </div>
+</section>
+
+<section id="stories" class="over" hidden aria-label="Choose a Bible story">
+  <div class="sheet">
+    <h2>Which story shall we hear?</h2>
+    <div id="storyList"></div>
+    <div class="row"><button id="storiesClose" class="plain">Stand up</button></div>
   </div>
 </section>
 
@@ -96,8 +113,10 @@
     <label class="line"><span>People can call me</span><input type="checkbox" id="callsOn"></label>
     <h3 id="skyL">Sky</h3>
     <div id="skyPick" class="pick" role="radiogroup" aria-labelledby="skyL"><button role="radio" data-v="story">Follow the story</button><button role="radio" data-v="day">Day</button><button role="radio" data-v="sunset">Sunset</button><button role="radio" data-v="night">Night</button></div>
-    <h3>My dress <small id="beadCount"></small></h3>
-    <div id="fits2" class="fits" role="radiogroup" aria-label="My dress"></div>
+    <h3 id="who2L">I am a</h3>
+    <div id="who2" class="whos" role="radiogroup" aria-labelledby="who2L"></div>
+    <h3>My clothes <small id="beadCount"></small></h3>
+    <div id="fits2" class="fits" role="radiogroup" aria-label="My clothes"></div>
     <h3><label for="name2">My name</label></h3>
     <input id="name2" class="text" maxlength="14" autocomplete="off" spellcheck="false">
     <div class="row"><button id="setClose">Done</button><button id="again" class="plain">Start the day again</button></div>
@@ -108,11 +127,13 @@
 <section id="start">
   <div class="card">
     <h1>Learn and Play</h1>
-    <p>The street lights are out! Help three neighbours to switch them on.</p>
+    <p>Help your neighbours, hear Bible stories in church, and meet your friends at school.</p>
     <form id="form">
       <label for="name">What is your name?</label>
       <input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Type your name">
-      <span id="fitLabel">Pick your dress</span>
+      <span id="whoLabel">Who are you?</span>
+      <div id="who1" class="whos" role="radiogroup" aria-labelledby="whoLabel"></div>
+      <span id="fitLabel">Pick your clothes</span>
       <div id="fits" class="fits" role="radiogroup" aria-labelledby="fitLabel"></div>
       <button id="go" disabled>Opening the street…</button>
       <div id="trouble" role="alert" hidden><p id="why"></p><button type="button" id="retry">Try again</button><p id="code" class="fine"></p></div>

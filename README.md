@@ -1,6 +1,7 @@
 # Learn and Play
 
-A gentle 3D street game: walk around, learn Yoruba words at the market, play Ayò, answer pretend phone calls, and clear 300 go-slows.
+A gentle 3D street game: walk around, learn Yoruba words at the market, play Ayò, answer pretend phone calls, clear 300 go-slows, hear
+Bible stories in the church, and play with friends at school.
 
 - **Play it on this computer:** run `node tools/serve.mjs`, then open http://localhost:5178
 - **Play it online:** https://learn-play-game.vercel.app (Vercel) or https://dev-noble-coder.github.io/learn-play-game/
@@ -24,8 +25,13 @@ A gentle 3D street game: walk around, learn Yoruba words at the market, play Ay�
     `tools/voice-maker` for Yoruba (about 490 MB; `node_modules` and `models` there are safe to delete afterwards).
 - **Keep `voice-keys.txt` private.** Do not send it to anyone or put it online.
 - **Who calls and what they say:** `game/js/phone.js`. Nothing in the game reaches a real phone.
+- **Church:** six Bible stories told on a big storybook, each with things to tap, one question, a verse to put in order and a
+  short prayer. Words and verses are in `game/js/stories.js`. The verses are from the World English Bible, which is free to use.
+- **School:** four friends to talk to and play with (clapping, hide and seek, sharing, puzzle cards) and Mrs Bello's pattern
+  lesson. What they say is in `game/js/friends.js`. The friends are game characters: nobody online can reach the player.
 - **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
-- **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles) and `node tools/test-voices.mjs` (voices)
+- **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles), `node tools/test-voices.mjs`
+  (voices), `node tools/test-school.mjs` (stories, lesson and school games) and `node tools/test-path.mjs` (walking indoors)
 
 Uses three.js (MIT) and the Andika font (OFL). Their licences are in `game/lib` and `game/fonts`.
 

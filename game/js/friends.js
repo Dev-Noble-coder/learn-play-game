@@ -1,0 +1,105 @@
+// The school: four friends, what they talk about, and the teacher. Mostly English.
+// They are characters in the game. Nothing here reaches a real person.
+// After changing a line, run "Make voices.cmd" so that its voice changes too.
+export const SCHOOL = {
+  'bello-hello': 'Good morning! Welcome to school. Talk to your friends, or sit at a desk for a lesson.',
+  'bello-next': 'Look at the board. What comes next?',
+  'bello-yes': 'Yes! Clever thinking.',
+  'bello-right': 'That is right!',
+  'bello-no': 'Not quite. Look at the pattern again.',
+  'bello-done': 'Excellent work! It is break time. Go and play.',
+
+  'kemi-s-hi': 'Hi! You came! What shall we do?',
+  'kemi-s-1': 'What do you like to do after school? Drawing, dancing or football?',
+  'kemi-s-1a': 'Me too! I draw flowers for my grandma.',
+  'kemi-s-1b': 'I love dancing! Show me your best step.',
+  'kemi-s-1c': "Let's play together at break time!",
+  'kemi-s-2': 'I was shy on my first day here. How do you feel today? Happy, shy or tired?',
+  'kemi-s-2a': 'I am happy too, because you are here.',
+  'kemi-s-2b': 'That is okay. You can stay with me.',
+  'kemi-s-2c': "Let's sit down and rest for a while.",
+  'kemi-s-3': 'What is your best food? Jollof rice, plantain or noodles?',
+  'kemi-s-3a': 'Yes! Party jollof is the best.',
+  'kemi-s-3b': 'Sweet fried plantain! Yum.',
+  'kemi-s-3c': 'I like noodles with egg.',
+  'kemi-s-game': "Let's play a clapping game. Watch me, then do the same!",
+  'kemi-s-turn': 'Your turn!',
+  'kemi-s-win': 'Wow! You remembered it all!',
+  'kemi-s-oops': "Oh, so close! That was fun. Let's try again.",
+  'kemi-s-found': 'You found me!',
+  'kemi-s-bye': 'See you later!',
+
+  'tobi-s-hi': 'Hey! It is good to see you!',
+  'tobi-s-1': 'I have a riddle. What has hands, but cannot clap? A clock, a shoe or a goat?',
+  'tobi-s-1a': 'Yes! A clock. You are good at this.',
+  'tobi-s-1b': 'Ha ha, no! It is a clock. It has a big hand and a small hand.',
+  'tobi-s-2': 'If you could go anywhere, where would you go? The beach, the moon or the zoo?',
+  'tobi-s-2a': "Let's build a giant sand castle!",
+  'tobi-s-2b': 'We would jump so high up there!',
+  'tobi-s-2c': 'I want to see the elephants.',
+  'tobi-s-3': "I broke my friend's pencil by mistake. What should I do? Say sorry, hide it or run away?",
+  'tobi-s-3a': 'You are right. I will say sorry, and share my pencil.',
+  'tobi-s-3b': 'Hmm. I think it is better to say sorry.',
+  'tobi-s-game': "Let's play hide and seek! Close your eyes and count to five.",
+  'tobi-s-ready': 'Ready! Come and find us!',
+  'tobi-s-win': 'You found everybody! You are so good at this.',
+  'tobi-s-found': 'You found me!',
+  'tobi-s-bye': 'See you later!',
+
+  'zainab-s-hi': 'Hello, my friend!',
+  'zainab-s-1': 'I am learning Yoruba too. How do we say thank you?',
+  'zainab-s-1a': 'Yes, that is it! Thank you for teaching me.',
+  'zainab-s-1b': 'I think that one means something else.',
+  'zainab-s-2': 'Somebody was not kind to me today. What should I do? Tell the teacher, hit back or say nothing?',
+  'zainab-s-2a': 'Yes. I will tell Mrs Bello. Thank you for helping me.',
+  'zainab-s-2b': 'I will feel better if I tell Mrs Bello. Will you come with me?',
+  'zainab-s-3': 'What does a good friend do? Share, listen or help?',
+  'zainab-s-3a': 'Yes! That is why I like playing with you.',
+  'zainab-s-game': 'I have some puff-puff. Can you share it, so that everyone gets the same?',
+  'zainab-s-tap': 'Tap a plate to put one puff-puff on it.',
+  'zainab-s-win': 'Perfect! Everyone has the same.',
+  'zainab-s-oops': 'That is not fair yet. Try again.',
+  'zainab-s-found': 'You found me!',
+  'zainab-s-bye': 'See you later!',
+
+  'chidi-s-hi': 'Hi! I was just thinking about something.',
+  'chidi-s-1': 'I am thinking of a number. It is bigger than six, but smaller than eight. Is it five, seven or nine?',
+  'chidi-s-1a': 'Yes! Seven. You read my mind.',
+  'chidi-s-1b': 'Not that one. It is seven!',
+  'chidi-s-2': 'What do you want to be when you grow up? A doctor, a pilot or an artist?',
+  'chidi-s-2a': 'You will help so many people!',
+  'chidi-s-2b': 'Please fly me around the world!',
+  'chidi-s-2c': 'I want to see your paintings.',
+  'chidi-s-3': 'Which is heavier? One kilo of stones, one kilo of feathers, or are they the same?',
+  'chidi-s-3a': 'Yes! One kilo is one kilo. You did not fall for my trick.',
+  'chidi-s-3b': 'It was a trick! They are the same. One kilo is one kilo.',
+  'chidi-s-game': 'I made some puzzles. Which one does not belong?',
+  'chidi-s-win': 'Yes! You found it.',
+  'chidi-s-oops': 'Look again. What is the same about the others?',
+  'chidi-s-done': 'You solved all my puzzles! I will make harder ones.',
+  'chidi-s-found': 'You found me!',
+  'chidi-s-bye': 'See you later!',
+};
+
+// chats: the question, then her possible answers and what the friend says back. A "right" chat has one best answer.
+const same = id => k => `${id}-s-${k}`;
+const k = same('kemi'), t = same('tobi'), z = same('zainab'), c = same('chidi');
+// side: which side of them the camera stands on, 1 is the right
+export const FRIENDS = [
+  { id: 'kemi', side: 1, name: 'Kẹ́mi', game: 'Clapping game', chats: [
+    [k('1'), ['Drawing', k('1a')], ['Dancing', k('1b')], ['Football', k('1c')]],
+    [k('2'), ['Happy', k('2a')], ['Shy', k('2b')], ['Tired', k('2c')]],
+    [k('3'), ['Jollof rice', k('3a')], ['Plantain', k('3b')], ['Noodles', k('3c')]]] },
+  { id: 'tobi', side: -1, name: 'Tóbi', game: 'Hide and seek', chats: [
+    [t('1'), ['A clock', t('1a')], ['A shoe', t('1b')], ['A goat', t('1b')]],
+    [t('2'), ['The beach', t('2a')], ['The moon', t('2b')], ['The zoo', t('2c')]],
+    [t('3'), ['Say sorry', t('3a')], ['Hide it', t('3b')], ['Run away', t('3b')]]] },
+  { id: 'zainab', side: -1, name: 'Zainab', game: 'Share the puff-puff', chats: [
+    [z('1'), ['O ṣeun!', z('1a')], ['Ó dàbọ̀!', z('1b'), 'thanks'], ['Rárá!', z('1b'), 'thanks']],
+    [z('2'), ['Tell the teacher', z('2a')], ['Hit back', z('2b')], ['Say nothing', z('2b')]],
+    [z('3'), ['Share', z('3a')], ['Listen', z('3a')], ['Help', z('3a')]]] },
+  { id: 'chidi', side: 1, name: 'Chidi', game: 'Puzzle cards', chats: [
+    [c('1'), ['Five', c('1b')], ['Seven', c('1a')], ['Nine', c('1b')]],
+    [c('2'), ['A doctor', c('2a')], ['A pilot', c('2b')], ['An artist', c('2c')]],
+    [c('3'), ['Stones', c('3b')], ['Feathers', c('3b')], ['The same', c('3a')]]] },
+];

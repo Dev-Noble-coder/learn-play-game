@@ -40,6 +40,10 @@ function tone(f, t, len, { type = 'sine', vol = 0.3, to = f, dest = fx } = {}) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + len);
   o.connect(g).connect(dest); o.start(t); o.stop(t + len + 0.03);
 }
+let noise; function hiss(t, len, f, vol) { // rain and clapping hands
+  if (!noise) { noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const x = noise.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 0.6; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.4, len * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(b).connect(g).connect(fx); s.start(t); s.stop(t + len + 0.05);
+}
 function drum(text, t) {
   for (const n of tones(text)) {
     if (n < 0) { t += 0.09; continue; }
@@ -54,11 +58,13 @@ function drum(text, t) {
 /* ---------- voices ---------- */
 // The computer voices come in packs: one sound file for each voice, and a list of where every clip starts in it.
 // Every clip is made beforehand, so playing never uses up a voice plan. If a clip is missing or will not load, the default voice says it.
-const pack = lang => (lang === 'yo' ? made.yo : made.en[set.accent] || made.en.ng), spare = lang => made.spare?.[lang], clip = (p, id) => made.packs[p]?.at[id];
+const pack = lang => (lang === 'yo' ? made.yo : made.en[set.accent] || made.en.ng), spare = lang => made.spare?.[lang];
+// The church and the school have packs of their own, such as "en-ng-spitch-church", which are fetched when she goes in.
+const holder = (p, id) => [p, `${p}-church`, `${p}-school`].find(n => made.packs[n]?.at[id]), clip = (p, id) => made.packs[holder(p, id)]?.at[id];
 const mine = (lang, id) => lang === 'yo' && family[id], has = (lang, id) => !!id && !!(mine(lang, id) || clip(pack(lang), id) || clip(spare(lang), id));
 const name = (lang, id) => mine(lang, id) || `${pack(lang)}/${id}`;
 const load = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
-const slice = (p, id) => { const c = clip(p, id); if (!c) return null; whole[p] ||= load(`voices/computer/${made.packs[p].file}`).catch(e => { setTimeout(() => { delete whole[p]; }, 30000); throw e; }); return whole[p].then(b => b.slice(c[0], c[0] + c[1])); };
+const slice = (from, id) => { const p = holder(from, id), c = clip(from, id); if (!c) return null; whole[p] ||= load(`voices/computer/${made.packs[p].file}`).catch(e => { setTimeout(() => { delete whole[p]; }, 30000); throw e; }); return whole[p].then(b => b.slice(c[0], c[0] + c[1])); };
 async function find(lang, id) {
   for (const from of [() => mine(lang, id) && load(`voices/${family[id]}`), () => slice(pack(lang), id), () => slice(spare(lang), id)]) try { const b = await from(); if (b) return trim(await ctx.decodeAudioData(b)); } catch { /* try the next one */ }
   return null;
@@ -66,13 +72,15 @@ async function find(lang, id) {
 const get = (lang, id) => { const u = name(lang, id); return (cache[u] ||= find(lang, id).then(c => { if (c) length[u] = c.len; else delete cache[u]; return c; })); };
 // On slow internet the whole pack takes a while, so a line she is waiting for is also fetched by itself. The first to arrive is used.
 async function part(lang, id) {
-  const p = pack(lang), c = clip(p, id), u = name(lang, id); if (!c || mine(lang, id)) return null;
+  const p = holder(pack(lang), id), c = clip(pack(lang), id), u = name(lang, id); if (!c || mine(lang, id)) return null;
   const r = await fetch(`voices/computer/${made.packs[p].file}`, { headers: { Range: `bytes=${c[0]}-${c[0] + c[1] - 1}` }, cache: 'no-store' }); if (!r.ok) return null;
   const b = await r.arrayBuffer(), t = trim(await ctx.decodeAudioData(r.status === 206 ? b : b.slice(c[0], c[0] + c[1]))); length[u] = t.len; cache[u] = Promise.resolve(t); return t;
 }
 function soon(lang, id) { const a = get(lang, id); if (length[name(lang, id)]) return a; const b = part(lang, id).catch(() => null); return Promise.race([a.then(c => c || b), b.then(c => c || a)]); }
 // Starts the voices downloading while she is still typing her name.
 export async function fetchVoices(s) { set = { ...s }; await listed; for (const l of set.hear === 'en' ? ['en'] : set.hear === 'yo' ? ['yo'] : ['yo', 'en']) { const id = Object.keys(made.packs[pack(l)]?.at || {})[0]; if (id) await slice(pack(l), id).catch(() => {}); } }
+// Fetches the sound file of the church or the school. Its clips are only unpacked when they are needed, to save memory on phones.
+export async function fetchRoom(room) { await listed; const p = [pack('en'), spare('en')].find(n => made.packs[`${n}-${room}`]), id = p && Object.keys(made.packs[`${p}-${room}`].at)[0]; if (id) await slice(p, id).catch(() => {}); }
 export const accents = () => listed.then(() => Object.keys(made.en));
 export const voiceCredit = () => listed.then(() => made.credit || '');
 function trim(buf) { // skips the silence some voices leave at either end, and brings them all to the same loudness
@@ -90,7 +98,8 @@ async function warm() { // gets the clips she is likely to need ready, a few at 
 // the English away. w.quick: only one language, to keep the game moving. w.only: always this language.
 function plan(w) {
   const all = w.clips || [[null, w.yo]], yo = all.map(([id, text]) => ['yo', id, text]), en = all.filter(([id]) => has('en', id)).map(([id]) => ['en', id]), guide = (w.guide || []).filter(id => has('en', id)).map(id => ['en', id]);
-  if (w.only === 'en') return [...en, ...guide]; if (set.hear === 'yo') return yo;
+  if (w.only === 'en') return [...en, ...guide]; if (w.tell) return [...guide, ...(w.after ? yo : [])]; // stories and school chats are in English in every setting
+  if (set.hear === 'yo') return yo;
   if (set.hear === 'en') return en.length || guide.length ? [...en, ...guide] : yo;
   return w.quick ? yo : [...yo, ...(w.secret ? [] : en), ...guide];
 }
@@ -123,19 +132,34 @@ export const sfx = {
   horn: () => ctx && [0, 0.17].forEach(d => { tone(392, ctx.currentTime + d, 0.12, { type: 'square', vol: 0.05 }); tone(494, ctx.currentTime + d, 0.12, { type: 'square', vol: 0.04 }); }),
   ring: () => ctx && [0, 0.13, 0.26, 0.39, 0.7, 0.83, 0.96, 1.09].forEach((d, i) => tone([784, 988, 1175, 988][i % 4], ctx.currentTime + d, 0.16, { vol: 0.17, type: 'triangle' })),
   bead: () => ctx && [880, 1175, 1568].forEach((f, i) => tone(f, ctx.currentTime + i * 0.07, 0.25, { vol: 0.16 })),
+  door: () => ctx && [0, 0.09, 0.2, 0.3].forEach((d, i) => tone(150 + i * 26, ctx.currentTime + d, 0.13, { to: 190 + i * 30, vol: 0.07, type: 'sawtooth' })),
+  step: k => ctx && tone(k ? 150 : 132, ctx.currentTime, 0.05, { to: 80, vol: 0.09 }),
+  sit: () => ctx && tone(170, ctx.currentTime, 0.13, { to: 95, vol: 0.28 }),
+  note: n => ctx && [1, 2, 3].forEach(k => tone(262 * 2 ** (n / 12) * k, ctx.currentTime, 1.1 / k, { vol: 0.24 / k ** 1.6, type: 'triangle' })),
+  drum: k => ctx && tone([150, 205][k] * 1.3, ctx.currentTime, 0.32, { to: [150, 205][k], vol: 0.5 }),
+  pad: k => ctx && tone([392, 494, 587, 784][k], ctx.currentTime, 0.36, { vol: 0.28, type: 'triangle' }),
+  bell: () => ctx && [0, 0.28, 0.56, 0.84].forEach(d => { tone(1568, ctx.currentTime + d, 0.42, { vol: 0.12 }); tone(2093, ctx.currentTime + d, 0.3, { vol: 0.07 }); }),
+  giggle: () => ctx && [0, 0.11, 0.22, 0.33].forEach((d, i) => tone(720 - i * 45, ctx.currentTime + d, 0.09, { to: 900 - i * 50, vol: 0.13, type: 'triangle' })),
+  clap: () => ctx && Array.from({ length: 9 }, (_, i) => hiss(ctx.currentTime + i * 0.13 + Math.random() * 0.03, 0.07, 1500, 0.35)),
+  rain: () => ctx && hiss(ctx.currentTime, 3.6, 900, 0.16),
+  roar: () => ctx && [0, 0.4].forEach(d => tone(130, ctx.currentTime + d, 0.55, { to: 72, vol: 0.13, type: 'sawtooth' })),
   boom: () => ctx && tone(120, ctx.currentTime, 0.5, { to: 45, vol: 0.3 }),
 };
 
-// A quiet, slow highlife-style guitar loop.
-const LINE = [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 5, 4, 2, 0, 4, 7, 12, 9, 7, 4, 7, 7, 11, 14, 11, 7, 5, 2, -1];
-const BASS = [0, 0, 5, 5, 0, 0, 7, 7];
+// Quiet, slow guitar loops: highlife on the street, soft broken chords in church, and a skipping tune at school. null is a rest.
+const TUNES = {
+  street: { line: [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 5, 4, 2, 0, 4, 7, 12, 9, 7, 4, 7, 7, 11, 14, 11, 7, 5, 2, -1], bass: [0, 0, 5, 5, 0, 0, 7, 7], beat: 0.31 },
+  church: { line: [0, 4, 7, 12, 7, 4, 7, 4, 5, 9, 12, 17, 12, 9, 12, 9, 0, 4, 7, 12, 7, 4, 7, 4, -1, 2, 7, 11, 7, 2, 7, 2], bass: [0, 0, 5, 5, 0, 0, -5, -5], beat: 0.4 },
+  school: { line: [0, null, 4, 4, 7, null, 4, null, 5, null, 9, 9, 7, null, 4, null, 0, null, 4, 4, 7, 9, 12, null, 11, 9, 7, 5, 4, 2, 0, null], bass: [0, 0, 5, 0, 0, 0, 7, 0], beat: 0.27 },
+};
+let now = TUNES.street; export const setTune = k => { now = TUNES[k]; beat = 0; };
 function tune() {
   if (!ctx || ctx.state !== 'running') return;
   if (nextAt < ctx.currentTime - 1) nextAt = ctx.currentTime + 0.1;
   while (nextAt < ctx.currentTime + 0.35) {
-    const s = 0.31, n = LINE[beat % 32], up = beat % 2;
-    if (beat % 16 !== 15) tone(330 * 2 ** (n / 12), nextAt, 0.75, { type: 'triangle', vol: 0.34, dest: music });
-    if (beat % 4 === 0) tone(82.5 * 2 ** (BASS[(beat / 4 | 0) % 8] / 12), nextAt, 0.9, { vol: 0.8, dest: music });
+    const s = now.beat, n = now.line[beat % 32], up = beat % 2;
+    if (beat % 16 !== 15 && n !== null) tone(330 * 2 ** (n / 12), nextAt, 0.75, { type: 'triangle', vol: 0.34, dest: music });
+    if (beat % 4 === 0) tone(82.5 * 2 ** (now.bass[(beat / 4 | 0) % 8] / 12), nextAt, 0.9, { vol: 0.8, dest: music });
     beat++; nextAt += s * (up ? 0.9 : 1.1);
   }
 }
