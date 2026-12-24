@@ -2,6 +2,7 @@
 
 A gentle 3D street game: walk around, learn Yoruba words at the market, play Ayò, answer pretend phone calls, clear 300 go-slows, hear
 Bible stories in the church, play with friends at school, and visit Father Christmas in the snow village.
+In the art room she paints, colours, designs a cloth she can wear, and plays looking, ordering and path-planning games.
 From 1 December to 6 January the whole street is dressed for Christmas (add `?christmas=1` to the address to see it at any time).
 
 - **Play it on this computer:** run `node tools/serve.mjs`, then open http://localhost:5178
@@ -26,13 +27,18 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
     `tools/voice-maker` for Yoruba (about 490 MB; `node_modules` and `models` there are safe to delete afterwards).
 - **Keep `voice-keys.txt` private.** Do not send it to anyone or put it online.
 - **Who calls and what they say:** `game/js/phone.js`. Nothing in the game reaches a real phone.
-- **Church:** six Bible stories told on a big storybook, each with things to tap, one question, a verse to put in order and a
+- **Church:** nine Bible stories told on a big storybook, each with things to tap, one question, a verse to put in order and a
   short prayer. Words and verses are in `game/js/stories.js`. The verses are from the World English Bible, which is free to use.
 - **School:** four friends to talk to and play with (clapping, hide and seek, sharing, puzzle cards) and Mrs Bello's pattern
   lesson. What they say is in `game/js/friends.js`. The friends are game characters: nobody online can reach the player.
+- **Snow village:** Father Christmas, presents to wear, a snowman, snowballs, bells and carols (tunes only). Words are in
+  `game/js/christmas.js`.
+- **Art room:** what Uncle Dayo says is in `game/js/studio-words.js`, the games are in `game/js/studio.js`, and the painting
+  table is `game/js/paint.js`. Pictures stay on the device they were painted on.
 - **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
 - **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles), `node tools/test-voices.mjs`
-  (voices), `node tools/test-school.mjs` (stories, lesson and school games) and `node tools/test-path.mjs` (walking indoors)
+  (voices), `node tools/test-school.mjs` (stories, lesson and school games),
+  `node tools/test-studio.mjs` (art room games) and `node tools/test-path.mjs` (walking indoors)
 
 Uses three.js (MIT) and the Andika font (OFL). Their licences are in `game/lib` and `game/fonts`.
 

@@ -25,6 +25,8 @@ const PRICE = [0, 0, 0, 0, 3, 7, 12, 20]; // beads needed for each dress
 const KEY = 'learn-play-1', OLD_KEY = 'little-lagos-1', save = { name: '', who: 'girl', fit: 0, done: [0, 0, 0], words: [], level: 0, wins: 0, sound: true, beads: 0, stars: {}, calls: {}, set: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || '{}')); } catch { /* private mode: play without saving */ } // the game had another name before, so its old progress still counts
 const set = (save.set = { hear: 'both', accent: 'ng', voice: 1, music: 0.6, fx: 0.8, calls: true, sky: 'story', ...save.set });
+const ART = 'learn-play-art-1', art = { pics: [], cloth: '' }; try { Object.assign(art, JSON.parse(localStorage.getItem(ART) || '{}')); } catch { /* fine */ }
+const keepArt = () => { while (true) try { localStorage.setItem(ART, JSON.stringify(art)); return; } catch { if (art.pics.length < 2) return; art.pics.pop(); } }; // her pictures and the cloth she designed; when there is no space left, the oldest picture goes
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ } };
 
 /* ---------- scene ---------- */
@@ -39,13 +41,15 @@ const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.1, 320), W =
 W.lit = save.done.slice(); W.tods = W.lit.filter(Boolean).length; W.flow = !!save.done[2]; const paper = confetti(scene);
 
 const ROOM_SUN = V(0, 0, -1); let me, dress = [], atSchool = false; // everyone wears the uniform at school
-const LEGS = ['#1f3f6b', '#2b3a5c', '#5a2a4e', '#17453a', '#4a2358', '#24406e', '#12306b', '#174a36'];
-const looks = who => ({ skin: '#7d4c33', cloth: atSchool ? uniform() : (dress[save.fit] ||= ankara(...FITS[save.fit])), shoes: '#ffffff', size: 1.02, ...(who === 'boy' ? { hair: 'low', trousers: atSchool ? '#1f3f6b' : LEGS[save.fit] } : { hair: 'puffs', ribbon: '#e8344e', beads: '#ffd23c' }) });
+// The cloth she designed in the art room is number 8.
+const OWN = FITS.length, loadCloth = async () => { if (!art.cloth) return; const i = new Image(); i.src = art.cloth; try { await i.decode(); } catch { return; } const map = new T.CanvasTexture(Object.assign(document.createElement('canvas'), { width: 256, height: 256 })); map.image.getContext('2d').drawImage(i, 0, 0, 256, 256); map.colorSpace = T.SRGBColorSpace; map.wrapS = map.wrapT = T.RepeatWrapping; map.repeat.set(5, 2); map.anisotropy = 4; dress[OWN] = new T.MeshLambertMaterial({ map }); };
+const LEGS = ['#1f3f6b', '#2b3a5c', '#5a2a4e', '#17453a', '#4a2358', '#24406e', '#12306b', '#174a36', '#2b3a5c'];
+const looks = who => ({ skin: '#7d4c33', cloth: atSchool ? uniform() : (dress[save.fit] ||= ankara(...(FITS[save.fit] || FITS[0]))), shoes: '#ffffff', size: 1.02, ...(who === 'boy' ? { hair: 'low', trousers: atSchool ? '#1f3f6b' : LEGS[save.fit] } : { hair: 'puffs', ribbon: '#e8344e', beads: '#ffd23c' }) });
 function makeMe() {
   const at = me ? me.position.clone() : V(0.4, 0, 6.6), ry = me ? me.rotation.y : 0;
   me?.removeFromParent(); me = person(looks(save.who)); for (const k in save.wear) putOn(me, save.wear[k]); me.position.copy(at); me.rotation.y = ry; scene.add(me);
 }
-makeMe();
+if (save.fit === OWN) await loadCloth(); makeMe();
 
 /* ---------- camera ---------- */
 const view = { pos: V(0, 6, 20), look: V(0, 2, 0), wantPos: V(0, 6, 20), wantLook: V(0, 2, 0), off: 0 };
@@ -92,7 +96,7 @@ function panel(who, w, buttons = [], face = '') {
   const talk = !w.quiet && canSay(w); $('hear').hidden = !talk; last = w; $('btns').replaceChildren(); $('btns').className = buttons[0]?.html ? 'cards' : buttons.length > 3 ? 'tight' : '';
   if (talk) spoken = speak(w);
   if (!buttons.length) return Promise.resolve(-1);
-  return new Promise(res => { pick = i => { pick = null; sfx.tap(); res(i); }; buttons.forEach((b, i) => { const el = document.createElement('button'); if (b.html) { el.innerHTML = b.html; el.setAttribute('aria-label', b.name); el.className = 'plain'; } else if (b.yo) both(el, b); else el.textContent = b; if (i) el.className = 'plain'; el.onclick = () => pick?.(i); $('btns').append(el); }); });
+  return new Promise(res => { pick = i => { pick = null; sfx.tap(); res(i); }; buttons.forEach((b, i) => { const el = document.createElement('button'); if (b.html) { el.innerHTML = b.html; el.setAttribute('aria-label', b.name); el.className = `plain ${b.cls || ''}`; } else if (b.yo) both(el, b); else el.textContent = b; if (i && !b.html) el.className = 'plain'; el.onclick = () => pick?.(i); $('btns').append(el); }); });
 }
 // Waits until the last line has been said, and at least `least` seconds.
 async function heard(least = 0) { const t0 = t, d = Math.min(7, (await Promise.race([spoken, wait(1.2)])) || 0); await wait(Math.max(0.05, Math.max(least, d + 0.15) - (t - t0))); }
@@ -348,7 +352,7 @@ function follows(dt) {
 }
 const inside = places({
   $, W, scene, wait, panel, shut, heard, label, tag, bead, save, keep, learn, thing, fade, view, mixUp, stroll, street, hud, follow: () => follow(),
-  paper, dress: makeMe, uniform(on) { if (on !== atSchool) { atSchool = on; makeMe(); } }, get me() { return me; }, get mode() { return mode; }, set mode(v) { mode = v; if (v !== 'walk') { goal = visit = null; legs = []; down = false; } }, get here() { return here; }, set here(v) { here = v; },
+  paper, dress: makeMe, art, keepArt, foodWord, loadCloth, clothOf: () => dress[OWN], async wearCloth() { await loadCloth(); save.fit = OWN; keep(); makeMe(); }, uniform(on) { if (on !== atSchool) { atSchool = on; makeMe(); } }, get me() { return me; }, get mode() { return mode; }, set mode(v) { mode = v; if (v !== 'walk') { goal = visit = null; legs = []; down = false; } }, get here() { return here; }, set here(v) { here = v; },
   set goal(v) { headTo(v); }, set visit(v) { visit = v; }, set frame(v) { frame = v; }, get tapping() { return tapping; }, set tapping(v) { tapping = v; }, set shake(v) { shake = still ? 0 : v; },
 });
 for (const id in W.doors) W.doors[id].g.userData.door = id;
@@ -395,7 +399,7 @@ cv.addEventListener('pointermove', e => {
 const up = () => { down = false; if (drag) { const { i, at, base } = drag, v = Math.round(at); drag = null; if (v !== base) move(i, v); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || !$('settings').hidden || !$('levels').hidden || !$('phone').hidden || !$('book').hidden || !$('stories').hidden) return;
+  if (e.target.tagName === 'INPUT' || !$('settings').hidden || !$('levels').hidden || !$('phone').hidden || !$('book').hidden || !$('stories').hidden || !$('paint').hidden) return;
   keys[e.key.toLowerCase()] = true;
   if (e.key.startsWith('Arrow')) e.preventDefault();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON') { if (pick && !tapFood && mode === 'busy' && !game && $('btns').children.length === 1) pick(0); else if (mode === 'walk' && near) arrive(near); }
@@ -454,8 +458,9 @@ renderer.setAnimationLoop(now => {
 // Dress buttons appear on the first screen and in the settings. Some dresses need beads.
 function dresses(box, some) {
   box.innerHTML = FITS.slice(0, some).map(() => '<button type="button" role="radio"><span></span></button>').join('');
-  const list = [...box.children], mark = () => list.forEach((b, i) => { const locked = save.beads < PRICE[i]; b.setAttribute('aria-checked', i === save.fit); b.disabled = locked; b.firstChild.textContent = locked ? `${PRICE[i]} beads` : ''; b.setAttribute('aria-label', `Clothes ${i + 1}${locked ? `, needs ${PRICE[i]} beads` : ''}`); });
-  list.forEach((b, i) => { const m = (dress[i] ||= ankara(...FITS[i])); b.style.backgroundImage = `url(${m.map.image.toDataURL()})`; b.onclick = () => { save.fit = i; keep(); mark(); makeMe(); }; }); mark();
+  const list = [...box.children], mark = () => list.forEach((b, i) => { const locked = !b.own && save.beads < PRICE[i]; b.setAttribute('aria-checked', (b.own ? OWN : i) === save.fit); b.disabled = locked; b.firstChild.textContent = locked ? `${PRICE[i]} beads` : ''; b.setAttribute('aria-label', b.own ? 'The cloth I designed' : `Clothes ${i + 1}${locked ? `, needs ${PRICE[i]} beads` : ''}`); });
+  if (art.cloth) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = '<span></span>'; b.own = 1; box.append(b); list.push(b); mark(); }
+  list.forEach((b, i) => { const src = b.own ? art.cloth : (dress[i] ||= ankara(...FITS[i])).map.image.toDataURL(); b.style.backgroundImage = `url(${src})`; b.onclick = async () => { if (b.own && !dress[OWN]) await loadCloth(); save.fit = b.own ? OWN : i; keep(); mark(); makeMe(); }; }); mark();
 }
 // Girl or boy: also on the first screen and in the settings.
 function people(box) {

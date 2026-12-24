@@ -10,6 +10,7 @@ import { VOICES, GUIDE, english } from '../../game/js/words.js';
 import { CHURCH } from '../../game/js/stories.js';
 import { SCHOOL } from '../../game/js/friends.js';
 import { SNOW } from '../../game/js/christmas.js';
+import { STUDIO } from '../../game/js/studio-words.js';
 
 const at = p => fileURLToPath(new URL(p, import.meta.url)), out = at('../../game/voices/computer/'), madeFile = at('made.json');
 const made = existsSync(madeFile) ? JSON.parse(readFileSync(madeFile, 'utf8')) : {}, keep = () => writeFileSync(madeFile, JSON.stringify(made, null, 1) + '\n');
@@ -19,15 +20,15 @@ const KEY = process.env.SPITCH_API_KEY || typed.SPITCH_API_KEY, SPITCH_URL = pro
 const yoruba = VOICES.flatMap(g => g.lines.map(l => ({ id: l.id, who: g.id, text: l.yo })));
 const spoken = [...VOICES.flatMap(g => g.lines.map(l => ({ id: l.id, who: g.id, text: english(l) }))), ...Object.entries(GUIDE).map(([id, text]) => ({ id, who: id.split('-')[0], text }))];
 // The church and the school have sound files of their own, which are only downloaded when she goes inside.
-const ROOMS = Object.fromEntries(Object.entries({ church: CHURCH, school: SCHOOL, snow: SNOW }).map(([k, all]) => [k, Object.entries(all).map(([id, text]) => ({ id, who: id.split('-')[0], text }))]));
+const ROOMS = Object.fromEntries(Object.entries({ church: CHURCH, school: SCHOOL, snow: SNOW, studio: STUDIO }).map(([k, all]) => [k, Object.entries(all).map(([id, text]) => ({ id, who: id.split('-')[0], text }))]));
 
 /* ---------- who has which voice ---------- */
 // Meta has one voice, so each person gets their own pitch. The other lists are [voice, pitch] or, for Microsoft, [voice, pitch, speed].
 const META = { mama: 1.34, baba: 0.95, bisi: 1.44, agba: 1.2, kemi: 1.64, street: 1.5 };
 const SPITCH = { mama: ['funmi', 1], baba: ['segun', 1], bisi: ['sade', 1], agba: ['funmi', 0.9], kemi: ['sade', 1.2], street: ['sade', 1.08],
-  grace: ['funmi', 1.06], bello: ['sade', 0.94], tobi: ['femi', 1.3], zainab: ['funmi', 1.24], chidi: ['segun', 1.36], noel: ['segun', 0.86] };
+  grace: ['funmi', 1.06], bello: ['sade', 0.94], tobi: ['femi', 1.3], zainab: ['funmi', 1.24], chidi: ['segun', 1.36], noel: ['segun', 0.86], dayo: ['femi', 1.02] };
 const ms = (f, m, more) => ({ mama: [f, '-4Hz', '-10%'], baba: [m, '-10Hz', '-12%'], bisi: [f, '+14Hz', '-2%'], agba: [f, '-22Hz', '-20%'], kemi: [f, '+45Hz', '+0%'], street: [f, '+28Hz', '-8%'],
-  grace: [f, '+4Hz', '-12%'], bello: [f, '-10Hz', '-8%'], tobi: [m, '+52Hz', '+2%'], zainab: [f, '+34Hz', '-4%'], chidi: [m, '+70Hz', '-2%'], noel: [m, '-22Hz', '-8%'], ...more });
+  grace: [f, '+4Hz', '-12%'], bello: [f, '-10Hz', '-8%'], tobi: [m, '+52Hz', '+2%'], zainab: [f, '+34Hz', '-4%'], chidi: [m, '+70Hz', '-2%'], noel: [m, '-22Hz', '-8%'], dayo: [m, '+8Hz', '-4%'], ...more });
 const MICROSOFT = {
   ng: ms('en-NG-EzinneNeural', 'en-NG-AbeoNeural'), ke: ms('en-KE-AsiliaNeural', 'en-KE-ChilembaNeural'), za: ms('en-ZA-LeahNeural', 'en-ZA-LukeNeural'), gb: ms('en-GB-HollieNeural', 'en-GB-OliverNeural'),
   us: ms('en-US-AvaNeural', 'en-US-ChristopherNeural', { kemi: ['en-US-AnaNeural', '+0Hz', '-6%'], street: ['en-US-AnaNeural', '-8Hz', '-12%'], zainab: ['en-US-AnaNeural', '-14Hz', '-8%'] }),

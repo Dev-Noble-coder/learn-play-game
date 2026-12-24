@@ -36,20 +36,20 @@ function pig() { const g = new T.Group(), b = '#f3a9b5'; ball(0.26, b, 0, 0.36, 
 const jesus = size => folk('#7a4a30', '#fffaf0', { hair: 'long', beard: '#2a1810', size });
 const legs = (g, c, r, h, x, z) => { for (const a of [-x, x]) for (const b of [-z, z]) tube(r, r * 0.9, h, c, a, h / 2, b, g, 10); };
 const eyes = (g, x, y, z, r = 0.03) => { for (const s of [-1, 1]) ball(r, '#17130f', s * x, y, z, g); };
-function lion() {
+export function lion() {
   const g = new T.Group(), b = '#e8a94a'; mesh(new T.CapsuleGeometry(0.22, 0.42, 6, 14), b, 0, 0.5, -0.05, g).rotation.x = Math.PI / 2; legs(g, b, 0.07, 0.36, 0.13, 0.24);
   for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; ball(0.15, i % 2 ? '#a8561f' : '#8f4517', Math.cos(a) * 0.24, 0.76 + Math.sin(a) * 0.24, 0.32, g); } ball(0.25, b, 0, 0.76, 0.42, g); ball(0.11, '#fbe3b6', 0, 0.69, 0.62, g).scale.set(1.2, 0.8, 0.8); ball(0.045, '#5a1d18', 0, 0.75, 0.7, g); eyes(g, 0.1, 0.83, 0.63, 0.034);
   const t = tube(0.02, 0.03, 0.5, b, 0, 0.66, -0.5, g, 8); t.rotation.x = -0.7; ball(0.08, '#8f4517', 0, 0.86, -0.67, g); return bake(g);
 }
-function elephant() {
+export function elephant() {
   const g = new T.Group(), b = '#9aa7b5'; ball(0.42, b, 0, 0.72, -0.1, g).scale.set(0.9, 0.9, 1.2); legs(g, b, 0.12, 0.45, 0.2, 0.26); ball(0.27, b, 0, 0.92, 0.45, g); for (const s of [-1, 1]) { const e = ball(0.22, '#b4bfca', s * 0.3, 0.95, 0.36, g); e.scale.set(1, 1.15, 0.28); e.rotation.y = -s * 0.4; const k = tube(0.02, 0.035, 0.22, '#ffffff', s * 0.11, 0.72, 0.68, g, 8); k.rotation.x = 1; }
   for (let i = 0; i < 7; i++) ball(0.09 - i * 0.006, b, 0, 0.84 - i * 0.09, 0.7 + Math.sin(i * 0.5) * 0.07, g); eyes(g, 0.12, 0.98, 0.69); return bake(g);
 }
-function giraffe() {
+export function giraffe() {
   const g = new T.Group(), b = '#ffd06b', d = '#b8702f'; mesh(new T.CapsuleGeometry(0.19, 0.34, 6, 14), b, 0, 0.8, -0.05, g).rotation.x = Math.PI / 2; legs(g, b, 0.05, 0.68, 0.11, 0.2); const n = tube(0.08, 0.12, 1, b, 0, 1.3, 0.32, g, 12); n.rotation.x = 0.22; ball(0.14, b, 0, 1.84, 0.5, g).scale.z = 1.4; ball(0.08, '#fbe3b6', 0, 1.8, 0.66, g); eyes(g, 0.1, 1.9, 0.57);
   for (const s of [-1, 1]) { tube(0.015, 0.015, 0.14, d, s * 0.05, 2, 0.44, g, 6); ball(0.03, d, s * 0.05, 2.08, 0.44, g); } for (let i = 0; i < 12; i++) ball(0.05, d, (i % 2 ? 1 : -1) * (i < 6 ? 0.075 : 0.165), i < 6 ? 0.98 + i * 0.13 : 0.8 + (i % 3 - 1) * 0.09, i < 6 ? 0.28 + i * 0.03 : -0.25 + (i - 6) * 0.08, g).scale.x = 0.5; return bake(g);
 }
-function sheep() { const g = new T.Group(); for (const [x, y, z, r] of [[0, 0.42, 0, 0.24], [0.12, 0.5, 0.12, 0.15], [-0.12, 0.5, 0.1, 0.15], [0.1, 0.5, -0.14, 0.15], [-0.1, 0.5, -0.14, 0.15]]) ball(r, '#fffdf6', x, y, z, g); legs(g, '#3a2f2a', 0.035, 0.24, 0.1, 0.12); ball(0.13, '#3a2f2a', 0, 0.52, 0.3, g).scale.z = 1.2; for (const s of [-1, 1]) ball(0.026, '#ffffff', s * 0.06, 0.57, 0.42, g); return bake(g); }
+export function sheep() { const g = new T.Group(); for (const [x, y, z, r] of [[0, 0.42, 0, 0.24], [0.12, 0.5, 0.12, 0.15], [-0.12, 0.5, 0.1, 0.15], [0.1, 0.5, -0.14, 0.15], [-0.1, 0.5, -0.14, 0.15]]) ball(r, '#fffdf6', x, y, z, g); legs(g, '#3a2f2a', 0.035, 0.24, 0.1, 0.12); ball(0.13, '#3a2f2a', 0, 0.52, 0.3, g).scale.z = 1.2; for (const s of [-1, 1]) ball(0.026, '#ffffff', s * 0.06, 0.57, 0.42, g); return bake(g); }
 function hull(len, high, deep, c, dark) { const g = new T.Group(), s = new T.Shape(); s.moveTo(-len / 2, high); s.quadraticCurveTo(-len / 2 + 0.05, 0, -len / 3, 0); s.lineTo(len / 3, 0); s.quadraticCurveTo(len / 2 - 0.05, 0, len / 2, high); s.closePath(); mesh(new T.ExtrudeGeometry(s, { depth: deep, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), c, 0, 0.05, -deep / 2, g); for (const y of [0.35, 0.7]) box(len * (0.72 + y * 0.3), 0.045, deep + 0.13, dark, 0, high * y + 0.05, 0, g); box(len + 0.08, 0.09, deep + 0.18, dark, 0, high + 0.05, 0, g, 0.03); return g; }
 function basket(full = '#d9a05b') { const g = new T.Group(); tube(0.2, 0.14, 0.2, '#c98d45', 0, 0.1, 0, g, 16); mesh(new T.TorusGeometry(0.2, 0.025, 8, 18), '#9a6428', 0, 0.2, 0, g).rotation.x = Math.PI / 2; if (full) for (let i = 0; i < 4; i++) ball(0.085, full, Math.cos(i * 1.6) * 0.08, 0.23, Math.sin(i * 1.6) * 0.08, g); return bake(g); }
 const loaf = () => { const g = new T.Group(); ball(0.17, '#d9964a', 0, 0.12, 0, g).scale.set(1.3, 0.7, 0.85); for (const x of [-0.09, 0, 0.09]) box(0.03, 0.02, 0.14, '#f7ddae', x, 0.235, 0, g, 0.005); return bake(g); };

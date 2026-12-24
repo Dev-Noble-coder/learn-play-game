@@ -2,6 +2,7 @@
 import * as T from '../lib/three.module.js';
 import { mesh, box, ball, tube, mat, bake, canvasTex, sign, ankara, person, vehicle, shadeTree, palms, goat, house, food, frontage } from './models.js';
 import { snowFront, xmasTree } from './snow.js';
+import { studioFront } from './studio.js';
 import { season } from './christmas.js';
 import { FOODS } from './words.js';
 
@@ -48,7 +49,7 @@ export function buildWorld(scene) {
 
   /* houses and skyline */
   W.festive = season(); W.houses = [
-    { w: 7, h: 5.8, wall: '#f2a65a', trim: '#fff3df', roof: '#b4513a', name: 'TAILOR', bg: '#7b2d5c', fg: '#ffe9f2' },
+    { w: 7, door: 'studio' },
     { w: 8, door: 'church' },
     { w: 7, h: 5.8, wall: '#ef7f6d', trim: '#ffeede', roof: '#a8472f', name: 'BUKA', bg: '#ffd23c', fg: '#17130f' },
     { w: 8.4, h: 8.7, wall: '#ffd36b', trim: '#ffffff', roof: '#b4513a', balcony: 1, name: 'ILÉ AYÒ', bg: '#1f6f54', fg: '#fff6d8' },
@@ -59,7 +60,7 @@ export function buildWorld(scene) {
   ];
   let x = -31.5; const glows = []; W.doors = {};
   W.houses.forEach((o, i) => {
-    if (o.door) { const g = o.door === 'snow' ? snowFront(W.festive) : frontage(o.door); if (g.santa) W.santa = g.santa; g.position.set(x + o.w / 2, 0.02, -8.6); street.add(g); glows.push(g.glow); if (g.glow2 !== g.glow) glows.push(g.glow2); W.doors[o.door] = { id: o.door, g, at: g.position.clone(), doors: g.doors }; x += o.w + 0.55; return; }
+    if (o.door) { const g = o.door === 'snow' ? snowFront(W.festive) : o.door === 'studio' ? studioFront() : frontage(o.door); if (g.santa) W.santa = g.santa; g.position.set(x + o.w / 2, 0.02, -8.6); street.add(g); glows.push(g.glow); if (g.glow2 !== g.glow) glows.push(g.glow2); W.doors[o.door] = { id: o.door, g, at: g.position.clone(), doors: g.doors }; x += o.w + 0.55; return; }
     const g = house(o, i + 1); g.position.set(x + o.w / 2, 0, -8.6); street.add(g); glows.push(g.glow); g.userData.word = 'ile'; g.userData.lift = o.h * 0.6; W.words.push(g); x += o.w + 0.55; });
   const far = new T.Group(); street.add(far);
   for (let i = 0; i < 34; i++) { const h = 11 + ((i * 7919) % 17), w = 4 + (i * 31) % 5; box(w, h, 4, ['#c9a7a0', '#b99aa6', '#d2b19d'][i % 3], -78 + i * 4.8, h / 2, -40 - (i % 4) * 7, far).castShadow = false; }
@@ -125,7 +126,7 @@ export function buildWorld(scene) {
   const bulbs = [], poles = new T.Group(); street.add(poles);
   const wire = new T.LineBasicMaterial({ color: '#3a2f3a' }), col = ['#ffd23c', '#ff4d6a', '#4fe08a', '#5ec3ff', '#ff9a3c'].map(C);
   const strand = (a, b, n, sag, k) => { const pts = []; for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2), p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; pts.push(p); if (i % 2) bulbs.push({ p: p.clone().setY(p.y - 0.11), k, c: col[bulbs.length % 5], s: Math.random() * 7 }); } street.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), wire)); };
-  const V = (a, b, c) => new T.Vector3(a, b, c), px = [-28, -23.6, -14, -4.6, 3.4, 8.4, 18, 27.6], group = v => (v < -4.7 ? 0 : v < 12 ? 1 : 2);
+  const V = (a, b, c) => new T.Vector3(a, b, c), px = [-31.4, -24.2, -14, -4.6, 3.4, 8.4, 18, 27.6], group = v => (v < -4.7 ? 0 : v < 12 ? 1 : 2);
   px.forEach((p, i) => {
     for (const z of [-3.75, 5.2]) { tube(0.06, 0.08, 5.6, '#7d5a44', p, 2.8, z, poles, 10); ball(0.12, '#ffd23c', p, 5.65, z, poles); solid(p, z, 0.18); }
     strand(V(p, 5.5, -3.75), V(p, 5.5, 5.2), 13, 1.1, group(p));

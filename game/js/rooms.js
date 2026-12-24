@@ -4,7 +4,7 @@ import * as T from '../lib/three.module.js';
 import { mesh, box, ball, tube, bake, canvasTex, ankara, person, doorway, glass, uniform } from './models.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), lam = map => new T.MeshLambertMaterial({ map });
-function shell(g, { w, front, back, h, wall, floor, half, dh, round }) {
+export function shell(g, { w, front, back, h, wall, floor, half, dh, round }) {
   const plane = (a, b, m, x, y, z, ry = 0) => { const o = mesh(new T.PlaneGeometry(a, b), m, x, y, z, g); o.rotation.y = ry; o.castShadow = false; return o; }, d = front - back, mid = (front + back) / 2;
   const f = plane(w, d, floor, 0, 0, mid); f.rotation.x = -Math.PI / 2;
   plane(w, h, wall(w / 2), 0, h / 2, back); plane(d, h, wall(d / 2), -w / 2, h / 2, mid, Math.PI / 2); plane(d, h, wall(d / 2), w / 2, h / 2, mid, -Math.PI / 2);
@@ -12,8 +12,8 @@ function shell(g, { w, front, back, h, wall, floor, half, dh, round }) {
   const e = mesh(new T.ShapeGeometry(s, 20), '#f3e3c8', 0, 0, front, g); e.rotation.y = Math.PI; e.castShadow = false; e.material = new T.MeshLambertMaterial({ color: '#f3e3c8' });
   const yard = plane(60, 60, '#e2b98a', 0, -0.06, mid); yard.rotation.x = -Math.PI / 2;
 }
-const wainscot = (top, low, line) => n => lam(canvasTex(64, 256, g => { g.fillStyle = top; g.fillRect(0, 0, 64, 256); g.fillStyle = low; g.fillRect(0, 196, 64, 60); g.fillStyle = line; g.fillRect(0, 192, 64, 6); g.fillRect(0, 250, 64, 6); g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(31, 198, 2, 52); }, [n, 1]));
-const boards = (a, b, nx, nz) => lam(canvasTex(128, 128, g => { for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 32, 0, 32, 128); g.fillStyle = 'rgba(60,30,10,.22)'; g.fillRect(i * 32, 0, 1.5, 128); g.fillRect(i * 32, i % 2 ? 40 : 100, 32, 1.5); } }, [nx, nz]));
+export const wainscot = (top, low, line) => n => lam(canvasTex(64, 256, g => { g.fillStyle = top; g.fillRect(0, 0, 64, 256); g.fillStyle = low; g.fillRect(0, 196, 64, 60); g.fillStyle = line; g.fillRect(0, 192, 64, 6); g.fillRect(0, 250, 64, 6); g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(31, 198, 2, 52); }, [n, 1]));
+export const boards = (a, b, nx, nz) => lam(canvasTex(128, 128, g => { for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 32, 0, 32, 128); g.fillStyle = 'rgba(60,30,10,.22)'; g.fillRect(i * 32, 0, 1.5, 128); g.fillRect(i * 32, i % 2 ? 40 : 100, 32, 1.5); } }, [nx, nz]));
 const put = (R, p, x, z, ry = 0, y = 0) => { p.position.set(x, y, z); p.rotation.y = ry; R.g.add(p); R.people.push(p); return p; };
 const flowers = (g, x, y, z) => { tube(0.24, 0.17, 0.4, '#c9824f', x, y + 0.2, z, g); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.07 + (i % 4) * 0.07; ball(0.12, '#3f8f45', x + Math.cos(a) * r, y + 0.5, z + Math.sin(a) * r, g); ball(0.085, ['#ffffff', '#ff5d73', '#ffd23c'][i % 3], x + Math.cos(a) * r * 1.2, y + 0.66 + (i % 3) * 0.07, z + Math.sin(a) * r * 1.2, g); } };
 
