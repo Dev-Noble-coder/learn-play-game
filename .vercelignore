@@ -1,0 +1,6 @@
+# Vercel only needs the game folder
+voice-keys.txt
+/tools
+/studio
+/old-voices
+/game/voices/*.wav

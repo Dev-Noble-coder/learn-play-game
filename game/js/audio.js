@@ -13,6 +13,7 @@ export function startAudio() {
   if (ctx) { ctx.resume(); return; }
   const A = window.AudioContext || window.webkitAudioContext;
   if (!A) return;
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhones and iPads: play even when the side switch is on silent
   ctx = new A();
   const bus = to => { const g = ctx.createGain(); g.connect(to); return g; };
   out = bus(ctx.destination); voice = bus(out); music = bus(out); fx = bus(out);
@@ -21,6 +22,11 @@ export function startAudio() {
   timer = setInterval(tune, 120);
   warm();
 }
+// Phones pause the sound for a locked screen, a call or another app, and do not start it again by themselves.
+const wake = () => { if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); };
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+addEventListener('pageshow', wake); addEventListener('focus', wake);
+document.addEventListener('visibilitychange', () => { if (document.hidden) ctx?.suspend().catch(() => {}); else wake(); });
 export function setSound(v) { on = v; if (out) out.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.05); }
 export function tuneAudio(s) {
   const again = s.accent !== set.accent || s.hear !== set.hear; set = { ...s }; if (!ctx) return; if (again) warm();
