@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { account } from '../game/js/account.js';
 import { merge, into, tidy, equal } from '../game/js/save-rules.js';
+import { send as tellUs } from '../game/js/feedback.js';
 import { mock } from './mock-accounts.mjs';
 
 /* joining two saved games: nothing earned is lost, and the newer choice counts */
@@ -35,3 +36,9 @@ await assert.rejects(open(device()).create('aunt@example.test', 'a-long-password
 { const lost = open(device()); await lost.forgot('nobody@example.test'); const n = db.mails.length; await lost.forgot('aunt@example.test'); assert.equal(db.mails.length, n + 1); const r = await lost.arrive(click()); assert.equal(r.kind, 'recovery'); assert.equal(lost.me, null); await assert.rejects(r.change('a-long-password'), code('same_password')); await r.change('a-newer-password'); assert.equal(lost.me.email, 'aunt@example.test'); assert.deepEqual(await lost.load(), { beads: 2 }); await assert.rejects(open(device()).login('aunt@example.test', 'a-long-password'), code('invalid_credentials')); await open(device()).login('aunt@example.test', 'a-newer-password'); }
 assert.deepEqual(await open(device()).arrive('#error=access_denied&error_code=otp_expired&error_description=x'), { kind: 'old' }); assert.equal(await open(device()).arrive('#somewhere'), null); await assert.rejects(open(device()).arrive('#access_token=made-up&type=signup'));
 console.log('accounts ok: confirms by email only where the account was made, changes a forgotten password, joins saved games without losing anything, renews a login once, keeps families apart, works without internet, and deletes everything when asked');
+
+/* telling us how to improve the game: works without an account, and says why when it does not arrive */
+{ const box = mock(), get = async (u, o) => { if (box.down) throw new TypeError('no internet'); const [status, body] = box.answer(o.method, u, o.headers, JSON.parse(o.body)); return new Response(body ? JSON.stringify(body) : null, { status }); }, at = { url: 'http://x', key: 'test-key' };
+  assert.equal(await tellUs({ face: 'love', about: null, words: '' }, get, at), 'sent'); assert.equal(await tellUs({ face: null, about: 'idea', words: 'More goats!' }, get, at), 'sent'); assert.deepEqual(box.notes[1], { face: null, about: 'idea', words: 'More goats!' });
+  assert.equal(await tellUs({ face: null, about: null, words: '' }, get, at), 'failed'); box.full = true; assert.equal(await tellUs({ face: 'no', about: null, words: '' }, get, at), 'busy'); box.down = true; assert.equal(await tellUs({ face: 'no', about: null, words: '' }, get, at), 'offline'); assert.equal(box.notes.length, 2); }
+console.log('feedback ok: arrives without an account, and explains when it is empty, too much or offline');

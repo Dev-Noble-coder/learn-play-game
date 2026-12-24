@@ -61,7 +61,7 @@ function drum(text, t) {
 // Every clip is made beforehand, so playing never uses up a voice plan. If a clip is missing or will not load, the default voice says it.
 const pack = lang => (lang === 'yo' ? made.yo : made.en[set.accent] || made.en.ng), spare = lang => made.spare?.[lang];
 // The church, the school and the other rooms have packs of their own, such as "en-ng-spitch-church", which are fetched when she goes in.
-const holder = (p, id) => [p, ...['church', 'school', 'snow', 'studio'].map(r => `${p}-${r}`)].find(n => made.packs[n]?.at[id]), clip = (p, id) => made.packs[holder(p, id)]?.at[id];
+const holder = (p, id) => [p, ...['church', 'school', 'snow', 'studio', 'tour'].map(r => `${p}-${r}`)].find(n => made.packs[n]?.at[id]), clip = (p, id) => made.packs[holder(p, id)]?.at[id];
 const mine = (lang, id) => lang === 'yo' && family[id], has = (lang, id) => !!id && !!(mine(lang, id) || clip(pack(lang), id) || clip(spare(lang), id));
 const name = (lang, id) => mine(lang, id) || `${pack(lang)}/${id}`;
 const load = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });

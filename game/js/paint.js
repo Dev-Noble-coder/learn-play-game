@@ -36,13 +36,16 @@ export function painter({ $, sfx }) {
     if (cloth) { const q = w / 2, a = p.x - q, d = p.y - q; for (const [x, y] of [[a, d], [d, a]]) for (const i of [-1, 1]) for (const j of [-1, 1]) fill(q + x * i, q + y * j); } else fill(p.x, p.y); if (n) { c.putImageData(pic, 0, 0); sfx.slide(); }
     return n;
   }
-  paper.onpointerdown = e => { if (line || e.button > 0) return; e.preventDefault(); try { paper.setPointerCapture(e.pointerId); } catch { /* fine */ } const p = at(e); remember(); if (tool === 'pot') { pour(p); show(); return; } if (!['brush', 'rub', 'rainbow'].includes(tool)) { stamp(p); show(); return; } line = { id: e.pointerId, last: p, mid: p }; dab(p); };
+  paper.onpointerdown = e => { if (line || e.button > 0) return; e.preventDefault(); calm(); try { paper.setPointerCapture(e.pointerId); } catch { /* fine */ } const p = at(e); remember(); if (tool === 'pot') { pour(p); show(); return; } if (!['brush', 'rub', 'rainbow'].includes(tool)) { stamp(p); show(); return; } line = { id: e.pointerId, last: p, mid: p }; dab(p); };
   paper.onpointermove = e => { if (!line || e.pointerId !== line.id) return; const more = e.getCoalescedEvents?.() || []; for (const q of more.length ? more : [e]) stroke(at(q)); };
   paper.onpointerup = paper.onpointercancel = e => { if (line && e.pointerId === line.id) { line = null; show(); } };
   $('paintUndo').onclick = () => { const p = past.pop(); if (p) { c.drawImage(p, 0, 0); sfx.tap(); show(); } $('paintUndo').disabled = !past.length; };
   $('paintClean').onclick = () => { remember(); clean(); show(); sfx.slide(); };
   const shut = v => { if (!finish) return; const f = finish; finish = null; line = null; past = []; $('paint').hidden = true; f(v); };
-  $('paintDone').onclick = () => { if (!cloth && ink) c.drawImage(over, 0, 0); sfx.good(); shut(copy()); }; $('paintStop').onclick = () => { sfx.tap(); shut(null); };
+  $('paintDone').onclick = () => { if (!cloth && ink) c.drawImage(over, 0, 0); sfx.good(); asked = ''; shut(copy()); }; 
+  // Leaving with something painted asks first, so that one slip of a finger does not throw a picture away.
+  let asked = ''; const calm = () => { if (asked) { $('paintTitle').textContent = asked; asked = ''; } };
+  $('paintStop').onclick = () => { sfx.tap(); if (past.length && !asked) { asked = $('paintTitle').textContent; $('paintTitle').textContent = 'Keep it? Tap Done. If not, tap X again.'; return; } asked = ''; shut(null); };
   function fit() { if ($('paint').hidden) return; const a = desk.clientWidth - 16, b = desk.clientHeight - 16, k = Math.min(a / paper.width, b / paper.height); for (const q of [paper, over]) { q.style.width = `${paper.width * k}px`; q.style.height = `${paper.height * k}px`; } }
   addEventListener('resize', fit);
   return {

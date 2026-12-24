@@ -32,6 +32,10 @@
 <link rel="modulepreload" href="js/studio-rules.js">
 <link rel="modulepreload" href="js/studio-words.js">
 <link rel="modulepreload" href="js/paint.js">
+<link rel="modulepreload" href="js/popups.js">
+<link rel="modulepreload" href="js/tour.js">
+<link rel="modulepreload" href="js/tour-words.js">
+<link rel="modulepreload" href="js/feedback.js">
 <link rel="modulepreload" href="js/account-ui.js">
 <link rel="modulepreload" href="js/account.js">
 <link rel="modulepreload" href="js/account-config.js">
@@ -56,7 +60,7 @@
 
 <div id="ring" hidden role="alertdialog" aria-label="Phone call">
   <img id="ringFace" alt=""><p><b id="ringName"></b>is calling you</p>
-  <button id="pickUp">Pick up</button><button id="later" class="plain">Later</button>
+  <button id="pickUp">Pick up</button><button id="later" class="plain" data-out>Later</button>
 </div>
 
 <div id="near" hidden><button id="talkBtn">Talk</button></div>
@@ -78,7 +82,7 @@
     <ul id="bookList"></ul>
     <h3 id="verseHead" hidden>My Bible verses</h3>
     <ul id="verseList"></ul>
-    <div class="row"><button id="bookClose">Close</button></div>
+    <div class="row"><button id="bookClose" data-out>Close</button></div>
   </div>
 </section>
 
@@ -87,12 +91,12 @@
     <h2>Who do you want to call?</h2>
     <ul id="contacts"></ul>
     <p>This is a pretend phone. It only calls people in the game.</p>
-    <button id="phoneClose">Put it away</button>
+    <button id="phoneClose" data-out>Put it away</button>
   </div>
 </section>
 
 <section id="paint" hidden aria-label="Painting">
-  <div id="paintTop"><p id="paintTitle"></p><button id="paintUndo" type="button" class="plain" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="paintClean" type="button" class="plain">Clean</button><button id="paintStop" type="button" class="plain">Stop</button><button id="paintDone" type="button">Done</button></div>
+  <div id="paintTop"><p id="paintTitle"></p><button id="paintUndo" type="button" class="plain" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="paintClean" type="button" class="plain">Clean</button><button id="paintDone" type="button">Done</button><button id="paintStop" type="button" class="plain" aria-label="Stop painting"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="desk"><canvas id="paper"></canvas><canvas id="paperLines" aria-hidden="true"></canvas></div>
   <div id="paintKit"><div id="paintTools" role="group" aria-label="Brushes and stamps"></div><div id="paintColors" role="group" aria-label="Colours"></div></div>
 </section>
@@ -101,7 +105,7 @@
   <div class="sheet">
     <h2 id="storiesHead"></h2>
     <div id="storyList"></div>
-    <div class="row"><button id="storiesClose" class="plain">Stand up</button></div>
+    <div class="row"><button id="storiesClose" class="plain" data-out>Stand up</button></div>
   </div>
 </section>
 
@@ -111,7 +115,7 @@
     <div id="areas"></div>
     <p id="areaNote"></p>
     <div id="grid"></div>
-    <div class="row"><button id="levelsClose">Close</button><button id="surprise" class="plain">Surprise me</button></div>
+    <div class="row"><button id="levelsClose" data-out>Close</button><button id="surprise" class="plain">Surprise me</button></div>
   </div>
 </section>
 
@@ -142,21 +146,47 @@
     <div id="acctPart" hidden><h3>Account</h3>
     <p id="acctNote"></p>
     <div class="row"><button id="acctOpen" type="button">Create account or log in</button><button id="acctSave" type="button">Save now</button><button id="acctOut" type="button" class="plain">Log out</button><button id="acctDelete" type="button" class="plain">Delete account</button></div></div>
-    <div class="row"><button id="setClose">Done</button><button id="again" class="plain">Start the day again</button></div>
+    <h3>Help us</h3>
+    <div class="row" id="helpRow"><button id="tellBtn" type="button" class="plain">Tell us how to improve the game</button></div>
+    <div class="row"><button id="setClose" data-out>Done</button><button id="again" class="plain">Start the day again</button></div>
     <p class="fine" id="credit"></p>
+  </div>
+</section>
+
+<section id="guide" class="over" hidden aria-label="What you can do">
+  <div class="sheet">
+    <h2>What would you like to do?</h2>
+    <ul id="guideList"></ul>
+    <div class="row"><button id="guideClose" data-out>Look around first</button><button id="tellBtn2" type="button" class="plain">Tell us how to improve the game</button></div>
+  </div>
+</section>
+
+<section id="tell" class="over" hidden aria-label="Tell us how to improve the game">
+  <div class="sheet">
+    <form id="tellForm"><h2>Tell us how to improve the game</h2>
+      <h3 id="tellFaceL">How do you like it?</h3>
+      <div id="tellFace" class="pick faces" role="radiogroup" aria-labelledby="tellFaceL"></div>
+      <h3 id="tellAboutL">What is it about?</h3>
+      <div id="tellAbout" class="pick" role="radiogroup" aria-labelledby="tellAboutL"></div>
+      <h3><label for="tellWords">What should we change or add?</label></h3>
+      <textarea id="tellWords" class="text" maxlength="500" rows="3" placeholder="You can leave this empty"></textarea>
+      <p class="fine">We only get what you choose and write here, and the time. Please leave out full names, addresses, schools and phone numbers.</p>
+      <p id="tellError" role="alert"></p>
+      <div class="row"><button id="tellGo">Send</button><button type="button" id="tellClose" class="plain" data-out>Close</button></div></form>
+    <div id="tellDone" hidden><h2>Thank you!</h2><p>We got your message. It helps us make the game better.</p><div class="row"><button type="button" id="tellBye" data-out>Carry on playing</button></div></div>
   </div>
 </section>
 
 <div id="ask" hidden role="dialog" aria-labelledby="askText">
   <p><b id="askText"></b>Ask a grown-up to make an account with you.</p>
-  <div class="row"><button id="askYes">Get a grown-up</button><button id="askNo" class="plain">Not now</button></div>
+  <div class="row"><button id="askYes">Get a grown-up</button><button id="askNo" class="plain" data-out>Not now</button></div>
 </div>
 
 <section id="account" class="over" hidden aria-label="Account">
   <div class="sheet">
     <form id="gate" hidden><h2>For grown-ups</h2>
       <label for="gateNumber" id="gateAsk"></label><input id="gateNumber" class="text" inputmode="numeric" autocomplete="off" required>
-      <div class="row"><button>Next</button><button type="button" class="plain shut">Close</button></div></form>
+      <div class="row"><button>Next</button><button type="button" class="plain shut" data-out>Close</button></div></form>
     <form id="joinForm" hidden><h2>Keep the game safe</h2>
       <div class="pick" role="radiogroup" aria-label="Account"><button type="button" role="radio" id="joinNew">New account</button><button type="button" role="radio" id="joinOld">I have an account</button></div>
       <label for="joinMail">Grown-up’s email</label><input id="joinMail" class="text" type="email" autocomplete="email" maxlength="200" required>
@@ -164,13 +194,13 @@
       <label class="tick"><input type="checkbox" id="joinShow"><span>Show password</span></label>
       <div id="agreePart"><label class="tick"><input type="checkbox" id="agree"><span>I am the child’s parent or guardian, or I am 18 or older, and I agree to saving what is listed here.</span></label>
       <p class="fine">Saved: your email, the name typed in the game, and progress (beads, words, stars, presents, settings and the cloth design). It is only used to bring the game back. Paintings stay on this device. You can delete everything in Settings.</p></div>
-      <div class="row"><button id="joinGo">Create account</button><button type="button" id="forgot" class="plain">Forgot password?</button><button type="button" class="plain shut">Close</button></div></form>
-    <div id="mailed" hidden><h2>Check your email</h2><p id="mailedText"></p><div class="row"><button type="button" class="shut">Carry on playing</button></div></div>
+      <div class="row"><button id="joinGo">Create account</button><button type="button" id="forgot" class="plain">Forgot password?</button><button type="button" class="plain shut" data-out>Close</button></div></form>
+    <div id="mailed" hidden><h2>Check your email</h2><p id="mailedText"></p><div class="row"><button type="button" class="shut" data-out>Carry on playing</button></div></div>
     <form id="newPass" hidden><h2>Choose a new password</h2>
       <label for="freshPass" id="freshFor">New password</label><input id="freshPass" class="text" type="password" autocomplete="new-password" maxlength="70" required>
-      <div class="row"><button>Save password</button><button type="button" class="plain shut">Close</button></div></form>
-    <div id="joined" hidden><h2>All safe!</h2><p id="joinedText"></p><div class="row"><button type="button" class="shut">Carry on playing</button></div></div>
-    <div id="sure" hidden><h2>Delete the account?</h2><p>The account and everything saved in it will be gone for good. The game on this device stays.</p><div class="row"><button type="button" id="sureYes">Delete it</button><button type="button" class="plain shut">Keep it</button></div></div>
+      <div class="row"><button>Save password</button><button type="button" class="plain shut" data-out>Close</button></div></form>
+    <div id="joined" hidden><h2>All safe!</h2><p id="joinedText"></p><div class="row"><button type="button" class="shut" data-out>Carry on playing</button></div></div>
+    <div id="sure" hidden><h2>Delete the account?</h2><p>The account and everything saved in it will be gone for good. The game on this device stays.</p><div class="row"><button type="button" id="sureYes">Delete it</button><button type="button" class="plain shut" data-out>Keep it</button></div></div>
     <p id="acctError" role="alert"></p>
   </div>
 </section>

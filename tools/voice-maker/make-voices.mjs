@@ -11,6 +11,7 @@ import { CHURCH } from '../../game/js/stories.js';
 import { SCHOOL } from '../../game/js/friends.js';
 import { SNOW } from '../../game/js/christmas.js';
 import { STUDIO } from '../../game/js/studio-words.js';
+import { TOUR } from '../../game/js/tour-words.js';
 
 const at = p => fileURLToPath(new URL(p, import.meta.url)), out = at('../../game/voices/computer/'), madeFile = at('made.json');
 const made = existsSync(madeFile) ? JSON.parse(readFileSync(madeFile, 'utf8')) : {}, keep = () => writeFileSync(madeFile, JSON.stringify(made, null, 1) + '\n');
@@ -20,7 +21,7 @@ const KEY = process.env.SPITCH_API_KEY || typed.SPITCH_API_KEY, SPITCH_URL = pro
 const yoruba = VOICES.flatMap(g => g.lines.map(l => ({ id: l.id, who: g.id, text: l.yo })));
 const spoken = [...VOICES.flatMap(g => g.lines.map(l => ({ id: l.id, who: g.id, text: english(l) }))), ...Object.entries(GUIDE).map(([id, text]) => ({ id, who: id.split('-')[0], text }))];
 // The church and the school have sound files of their own, which are only downloaded when she goes inside.
-const ROOMS = Object.fromEntries(Object.entries({ church: CHURCH, school: SCHOOL, snow: SNOW, studio: STUDIO }).map(([k, all]) => [k, Object.entries(all).map(([id, text]) => ({ id, who: id.split('-')[0], text }))]));
+const ROOMS = Object.fromEntries(Object.entries({ church: CHURCH, school: SCHOOL, snow: SNOW, studio: STUDIO, tour: TOUR }).map(([k, all]) => [k, Object.entries(all).map(([id, text]) => ({ id, who: id.split('-')[0], text }))]));
 
 /* ---------- who has which voice ---------- */
 // Meta has one voice, so each person gets their own pitch. The other lists are [voice, pitch] or, for Microsoft, [voice, pitch, speed].

@@ -42,6 +42,11 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
   (already done), and `tools/accounts-check.sql` checks that families cannot reach each other's games. Before setting `open` to
   `true`, the project needs the game's web addresses (Authentication, URL Configuration) and an email service (Authentication,
   Emails, SMTP). To try everything without the project: `node tools/mock-accounts.mjs`.
+- **Tutorial:** Kẹ́mi shows new players around by letting them do things. It starts by itself for somebody who has never played, and
+  again with "How to play". Her lines are in `game/js/tour-words.js`, the steps in `game/js/tour.js`.
+- **Tell us how to improve the game:** in Settings and at the end of the tutorial. Messages go to the table `feedback` in the
+  Supabase project (Table Editor), set up with `tools/feedback.sql`. Nobody can read them through the game.
+- **Pop-ups:** `game/js/popups.js` puts an X on each one. A new pop-up needs the class `over` and `data-out` on its closing button.
 - **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
 - **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles), `node tools/test-voices.mjs`
   (voices), `node tools/test-school.mjs` (stories, lesson and school games),

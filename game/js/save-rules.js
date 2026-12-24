@@ -1,7 +1,7 @@
 // How a saved game from an account and the one on this device become one, so that nothing she earned is ever lost.
 const isMap = v => v && typeof v === 'object' && !Array.isArray(v), copy = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 const CHOICES = ['name', 'who', 'fit', 'set', 'wear', 'done', 'snowman', 'sound', 'cloth', 'at']; // things she chose: the newer copy counts
-const KINDS = { name: 'string', who: 'string', fit: 'number', done: 'list', words: 'list', level: 'number', wins: 'number', sound: 'boolean', beads: 'number', stars: 'map', calls: 'map', set: 'map', stories: 'map', verses: 'list', school: 'map', friends: 'map', snow: 'map', wear: 'map', snowman: 'map', art: 'map', been: 'map', cloth: 'string', at: 'number' };
+const KINDS = { name: 'string', who: 'string', fit: 'number', done: 'list', words: 'list', level: 'number', wins: 'number', sound: 'boolean', beads: 'number', stars: 'map', calls: 'map', set: 'map', stories: 'map', verses: 'list', school: 'map', friends: 'map', snow: 'map', wear: 'map', snowman: 'map', art: 'map', been: 'map', tour: 'number', cloth: 'string', at: 'number' };
 const kind = v => (Array.isArray(v) ? 'list' : isMap(v) ? 'map' : typeof v), PICTURE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 
 // Keeps only what belongs in a saved game.

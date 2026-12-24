@@ -10,6 +10,9 @@ import { confetti } from './fun.js';
 import { putOn, PART } from './wear.js';
 import { GIFTS } from './christmas.js';
 import { accounts } from './account-ui.js';
+import { popups, anyOpen } from './popups.js';
+import { tour, HELP } from './tour.js';
+import { feedback } from './feedback.js';
 import { route } from './path.js';
 import * as Jam from './jam-rules.js';
 import * as Ayo from './ayo-rules.js';
@@ -123,10 +126,11 @@ const PEOPLE = [
   { name: 'Officer Bísí', short: 'Traffic', who: W.bisi, at: BISI, stand: V(BISI.x, 0, BISI.z + 1.5), up: 2.6, play: jam },
 ];
 PEOPLE.forEach((p, i) => { p.i = i; p.mark = tag('mark', '<svg viewBox="0 0 42 52"><path d="M21 49 9 33h7V4h10v29h7L21 49Z"/></svg>', V(p.at.x, p.up, p.at.z)); });
-const BULB = 'M9 17h6M10 20.500h4M12 3a6 6 0 0 0-3.500 10.900V17h7v-3.100A6 6 0 0 0 12 3Z', head = s => () => { if (mode === 'walk') { goal = s.stand.clone(); visit = s; sfx.tap(); } };
+const BULB = 'M9 17h6M10 20.500h4M12 3a6 6 0 0 0-3.500 10.900V17h7v-3.100A6 6 0 0 0 12 3Z', head = s => () => { if (mode === 'walk') { guide.stop(); goal = s.stand.clone(); visit = s; sfx.tap(); } };
 const street = { id: 'street', solids: W.solids, cars: W.cars, min: [-29, -7.7], max: [29, 14] }; let here = street; // where she is: the street, the church or the school
-const hud = () => { // the buttons at the top: people and places she can go to from here
-  const list = here !== street ? inside.chips() : [...PEOPLE.map((p, i) => ({ text: p.short, icon: BULB, act: head(p), on: save.done[i], aria: `${p.name}: ${save.done[i] ? 'lights on' : 'needs help'}` })), ...inside.doorSpots.map(d => ({ text: d.name, icon: ICON[d.id], act: head(d), door: 1, fresh: !save.been?.[d.id] }))];
+const spots = () => [...PEOPLE.map((p, i) => ({ text: p.short, icon: BULB, act: head(p), on: save.done[i], aria: `${p.name}: ${save.done[i] ? 'lights on' : 'needs help'}` })), ...inside.doorSpots.map(d => ({ text: d.name, icon: ICON[d.id], act: head(d), door: 1, fresh: !save.been?.[d.id] }))];
+const hud = () => { // the buttons at the top: people and places she can go to from here, and the tutorial
+  const list = here !== street ? inside.chips() : [...spots(), { text: 'How to play', icon: HELP, act: () => { if (guide.on) return; sfx.tap(); guide.start(); }, fresh: !save.tour }];
   $('bulbs').replaceChildren(...list.map(c => { const b = document.createElement('button'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${c.icon}"/></svg>`; b.append(c.text); b.className = c.on ? 'on' : c.icon === BULB ? '' : `go${c.fresh ? ' fresh' : ''}`; if (c.yo) b.lang = 'yo'; if (c.aria) b.setAttribute('aria-label', c.aria); b.onclick = c.act; return b; }));
   $('wordCount').textContent = save.words.length; $('phoneBtn').hidden = here !== street; showJob();
 };
@@ -327,7 +331,7 @@ function ring(c) { ringing = c; ringLeft = 14; ringGap = 0; $('ringFace').src = 
 const stopRing = () => { ringing = null; $('ring').hidden = true; nextCall = 75 + Math.random() * 45; };
 function phone(dt) {
   if (ringing) { if (mode !== 'walk' || (ringLeft -= dt) <= 0) return stopRing(); if ((ringGap -= dt) <= 0) { ringGap = 2.4; sfx.ring(); } return; }
-  if (mode !== 'walk' || here !== street || job || visit || !set.calls || !$('phone').hidden || !$('settings').hidden || !$('book').hidden) return;
+  if (mode !== 'walk' || here !== street || job || visit || guide.on || !set.calls || anyOpen()) return;
   if ((nextCall -= dt) <= 0) { lastCaller = (lastCaller + 1) % CONTACTS.length; ring(CONTACTS[lastCaller]); }
 }
 async function call(c) {
@@ -359,6 +363,7 @@ const inside = places({
   set goal(v) { headTo(v); }, set visit(v) { visit = v; }, set frame(v) { frame = v; }, get tapping() { return tapping; }, set tapping(v) { tapping = v; }, set shake(v) { shake = still ? 0 : v; },
 });
 for (const id in W.doors) W.doors[id].g.userData.door = id;
+const guide = tour({ $, save, keep, wait, panel, shut, tag, speak, face: faces.kemi, hud: () => hud(), places: spots, spot: V, get me() { return me; }, get mode() { return mode; }, get onStreet() { return here === street; } });
 
 /* ---------- touch, mouse and keys ---------- */
 const ray = new T.Raycaster(), nd = new T.Vector2(), ground = new T.Plane(V(0, 1, 0), 0), hit = V(0, 0, 0), keys = {};
@@ -373,10 +378,10 @@ cv.addEventListener('pointerdown', e => {
   if (mode === 'walk') {
     down = true; visit = null;
     if (here !== street) { for (const s of inside.spots()) if (s.hit && ray.intersectObjects(s.hit, true)[0]) { headTo(s.stand.clone()); visit = s; down = false; sfx.tap(); return; } if (inside.tap(ray)) { down = false; return; } return walkTo(); }
-    for (const p of PEOPLE) if (ray.intersectObject(p.who, true)[0] || (p.i === 0 && ray.intersectObject(W.stall, true)[0]) || (p.i === 1 && ray.intersectObject(W.ayo, true)[0])) { goal = p.stand.clone(); visit = p; down = false; sfx.tap(); return; }
+    for (const p of PEOPLE) if (ray.intersectObject(p.who, true)[0] || (p.i === 0 && ray.intersectObject(W.stall, true)[0]) || (p.i === 1 && ray.intersectObject(W.ayo, true)[0])) { goal = p.stand.clone(); visit = guide.on ? null : p; down = false; sfx.tap(); return; } // while Kẹ́mi shows her around, she only walks there
     const h = ray.intersectObjects([...W.words, ...inside.doorSpots.map(d => W.doors[d.id].g)], true)[0], way = h && root(h.object, 'door'), o = h && !way && root(h.object, 'word');
-    if (way) { const s = inside.doorSpots.find(d => d.id === way.userData.door); goal = s.stand.clone(); visit = s; down = false; sfx.tap(); return; }
-    if (o) { const id = o.userData.word, w = learn(id, thing(id)); if (id === 'oko') { sfx.horn(); o.userData.hop = 0.8; } if (job && ((job.find && job.find === id) || (job.look && job.look === o.userData.look))) { down = false; speak(w); return void jobDone(); } down = false; const at = o.userData.touch ? h.point.clone() : () => V(o.position.x, o.userData.lift, id === 'ile' ? -7 : o.position.z); if (sayTag) sayTag.gone(); sayTag = label(w, at, 2.4); speak(w); return; }
+    if (way) { const s = inside.doorSpots.find(d => d.id === way.userData.door); goal = s.stand.clone(); visit = guide.on ? null : s; down = false; sfx.tap(); return; }
+    if (o) { const id = o.userData.word, w = learn(id, thing(id)); guide.heard(id); if (id === 'oko') { sfx.horn(); o.userData.hop = 0.8; } if (job && ((job.find && job.find === id) || (job.look && job.look === o.userData.look))) { down = false; speak(w); return void jobDone(); } down = false; const at = o.userData.touch ? h.point.clone() : () => V(o.position.x, o.userData.lift, id === 'ile' ? -7 : o.position.z); if (sayTag) sayTag.gone(); sayTag = label(w, at, 2.4); speak(w); return; }
     walkTo();
   } else if (tapping) {
     let best = null, d = 0.085; const mid = new T.Box3();
@@ -402,7 +407,7 @@ cv.addEventListener('pointermove', e => {
 const up = () => { down = false; if (drag) { const { i, at, base } = drag, v = Math.round(at); drag = null; if (v !== base) move(i, v); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || !$('settings').hidden || !$('levels').hidden || !$('phone').hidden || !$('book').hidden || !$('stories').hidden || !$('paint').hidden || !$('account').hidden) return;
+  if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || anyOpen()) return;
   keys[e.key.toLowerCase()] = true;
   if (e.key.startsWith('Arrow')) e.preventDefault();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON') { if (pick && !tapFood && mode === 'busy' && !game && $('btns').children.length === 1) pick(0); else if (mode === 'walk' && near) arrive(near); }
@@ -425,8 +430,8 @@ function walk(dt, t) {
   if (goal && v < 0.7) { if ((stuck += dt) > 1.2) { if (visit && p.distanceTo(visit.stand) < 3.5) { const q = visit; visit = null; goal = null; stuck = 0; return void arrive(q); } goal = null; stuck = 0; } } else stuck = 0;
   if (vel.lengthSq() > 0.2) { const want = Math.atan2(vel.x, vel.z); let d = want - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 12); }
   near = null; let far = 9; for (const q of here === street ? [...PEOPLE, ...inside.doorSpots] : inside.spots()) { const d = p.distanceTo(q.stand); if (d < (q.r || 1.9) && d < far) { near = q; far = d; } }
-  $('near').hidden = !near || !!visit; if (near) $('talkBtn').textContent = near.label || `Talk to ${near.name}`;
-  if (here === street && p.z < -7.55 && dir.z < 0) { const d = inside.doorSpots.find(q => Math.abs(q.at.x - p.x) < 0.8); if (d) return void arrive(d); } // walking straight into a door
+  if (guide.on) near = null; $('near').hidden = !near || !!visit; if (near) $('talkBtn').textContent = near.label || `Talk to ${near.name}`;
+  if (here === street && !guide.on && p.z < -7.55 && dir.z < 0) { const d = inside.doorSpots.find(q => Math.abs(q.at.x - p.x) < 0.8); if (d) return void arrive(d); } // walking straight into a door
 }
 function follow() {
   const p = me.position, wide = cam.aspect > 1.3; if (here !== street) { view.wantPos.set(p.x * 0.72, 4.5, Math.min(p.z + (wide ? 6.8 : 7.8), 11.6 + Math.max(0, p.z - 6))); view.wantLook.set(p.x * 0.86, 1.45, p.z - 2.4); return; }
@@ -438,7 +443,7 @@ function step(dt) {
   t += dt; for (let i = later.length; i--;) if ((later[i].s -= dt) <= 0) later.splice(i, 1)[0].r();
   if (mode === 'walk') { walk(dt, t); if (mode === 'walk') follow(); } else { $('near').hidden = true; vel.set(0, 0, 0); if (path) follows(dt); else pace *= 1 - Math.min(1, dt * 10); }
   if (pace > 0.35) { const k = Math.floor(t * 10 / Math.PI); if (k !== foot) { foot = k; sfx.step(k % 2); } } inside.step(dt, t);
-  jobs(t); phone(dt); acct?.tick(dt);
+  jobs(t); phone(dt); acct?.tick(dt); guide.tick(dt);
   if (mode === 'title') { const a = still ? 0 : Math.sin(t * 0.11) * 5; view.wantPos.set(a - 3 * (cam.aspect > 1.1), 3.4, 14.6); view.wantLook.set(a * 0.7 - 3.2 * (cam.aspect > 1.1), cam.aspect > 1.1 ? 2.8 : 1.3, 0); }
   applyFrame(); me.pose(t, pace, partying || (mode === 'title' ? 0.9 : 0));
   PEOPLE.forEach(p => { p.mark.off = mode !== 'walk' || here !== street || !!save.done[p.i] || p === near; });
@@ -490,6 +495,7 @@ voiceCredit().then(c => { $('credit').textContent = c; });
 for (const k of ['voice', 'music', 'fx']) { $(k + 'Vol').oninput = e => { set[k] = e.target.value / 100; apply(); }; $(k + 'Vol').onchange = () => { if (k === 'voice') speak({ ...say('mama', 'welldone'), quick: 1 }); if (k === 'fx') sfx.good(); }; }
 $('soundOn').onchange = e => { save.sound = e.target.checked; apply(); }; $('callsOn').onchange = e => { set.calls = e.target.checked; apply(); };
 const showSettings = () => { $('name2').value = save.name; dresses($('fits2')); people($('who2')); gifts(); apply(); };
+const tell = feedback({ $, sfx }); $('tellBtn').onclick = $('tellBtn2').onclick = () => tell.open(); popups();
 $('setBtn').onclick = () => { $('settings').hidden = false; showSettings(); sfx.tap(); };
 $('setClose').onclick = () => { save.name = $('name2').value.trim() || save.name; keep(); hush(); $('settings').hidden = true; };
 // The first screen greets her by name and tells her about a place she has not seen yet.
@@ -500,8 +506,8 @@ function hello() {
 hello(); apply(); $('go').disabled = false;
 // Called when a saved game has come in from an account.
 function refresh() { W.lit = save.done.slice(); W.flow = !!save.done[2]; hello(); if ($('settings').hidden) apply(); else showSettings(); if (mode !== 'title') hud(); loadCloth().then(makeMe); }
-acct = accounts({ $, save, art, sfx, refresh, mode: () => mode, store: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: k => localStorage.removeItem(k) }, keepBoth() { kept = rest(); write(); lastCloth = art.cloth; keepArt(); } });
-$('form').onsubmit = e => { e.preventDefault(); save.name = $('name').value.trim() || 'Friend'; keep(); startAudio(); apply(); sfx.good(); $('start').hidden = true; $('hud').hidden = false; $('name').blur(); hud(); mode = 'walk'; if (W.festive) tidings(); };
+acct = accounts({ $, save, art, sfx, refresh, mode: () => (guide.on ? 'tour' : mode), store: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: k => localStorage.removeItem(k) }, keepBoth() { kept = rest(); write(); lastCloth = art.cloth; keepArt(); } });
+$('form').onsubmit = e => { e.preventDefault(); save.name = $('name').value.trim() || 'Friend'; keep(); startAudio(); apply(); sfx.good(); $('start').hidden = true; $('hud').hidden = false; $('name').blur(); hud(); mode = 'walk'; if (W.festive) tidings(); if (!save.tour && !save.words.length && !save.beads) guide.offer(); };
 // At Christmas the game opens with a greeting and falling paper.
 async function tidings() {
   setFestive(true); await wait(0.5); $('bYo').textContent = SAY.xmas.yo; $('bEn').textContent = `Merry Christmas, ${save.name}!`; $('banner').hidden = false; speak(say('street', 'xmas')); const p = me.position; paper.burst(V(p.x, 4.5, p.z + 1), 240, 13); sfx.lights();
@@ -515,4 +521,4 @@ $('wordsBtn').onclick = () => {
 $('bookClose').onclick = () => { $('book').hidden = true; };
 $('again').onclick = () => { if (mode !== 'walk' || here !== street) return; save.done = [0, 0, 0]; keep(); W.lit = [0, 0, 0]; W.flow = false; hud(); $('settings').hidden = true; };
 fetchVoices(set);
-window.learnPlay = { step, save, W, PEOPLE, get mode() { return mode; }, get state() { return state; }, get game() { return game; }, get me() { return me; }, cam, renderer, scene, foodAt, world, lot, Jam, Ayo, get goal() { return goal; }, get job() { return job; }, LEVELS, set, ring: i => ring(CONTACTS[i]), inside, get here() { return here; }, get tapping() { return tapping; }, view, get lvl() { return lvl; }, acct }; // for testing
+window.learnPlay = { step, save, W, PEOPLE, get mode() { return mode; }, get state() { return state; }, get game() { return game; }, get me() { return me; }, cam, renderer, scene, foodAt, world, lot, Jam, Ayo, get goal() { return goal; }, get job() { return job; }, LEVELS, set, ring: i => ring(CONTACTS[i]), inside, get here() { return here; }, get tapping() { return tapping; }, view, get lvl() { return lvl; }, acct, guide }; // for testing
