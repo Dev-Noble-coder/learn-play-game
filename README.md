@@ -36,9 +36,12 @@ From 1 December to 6 January the whole street is dressed for Christmas (add `?ch
 - **Art room:** what Uncle Dayo says is in `game/js/studio-words.js`, the games are in `game/js/studio.js`, and the painting
   table is `game/js/paint.js`. Pictures stay on the device they were painted on.
 - **Accounts (optional):** kept in a Supabase project. Everybody plays first; after earning some beads the game suggests, at most
-  three times, that a grown-up makes an account. While `game/js/account-config.js` is empty, nothing about accounts is shown.
-  To switch it on: run `tools/accounts.sql` once in the project's SQL editor, then put the project's address and its
-  **publishable** key in that file (never the secret key). To try it without a project: `node tools/mock-accounts.mjs`.
+  three times, that a grown-up makes an account. They confirm their email address by tapping a link, and can ask for a new password.
+  `game/js/account-config.js` holds the project's address and its **publishable** key (never the secret key). While `open` is
+  `false` there, nobody is asked to join; add `?accounts` to the game's link to try it. `tools/accounts.sql` sets the project up
+  (already done), and `tools/accounts-check.sql` checks that families cannot reach each other's games. Before setting `open` to
+  `true`, the project needs the game's web addresses (Authentication, URL Configuration) and an email service (Authentication,
+  Emails, SMTP). To try everything without the project: `node tools/mock-accounts.mjs`.
 - **New puzzles:** `node tools/make-levels.mjs` finds layouts and solves each one before keeping it.
 - **Checks:** `node tools/test-rules.mjs` (Ayò), `node tools/test-levels.mjs` (puzzles), `node tools/test-voices.mjs`
   (voices), `node tools/test-school.mjs` (stories, lesson and school games),

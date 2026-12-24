@@ -163,8 +163,12 @@
       <label for="joinPass">Password</label><input id="joinPass" class="text" type="password" maxlength="70" required>
       <label class="tick"><input type="checkbox" id="joinShow"><span>Show password</span></label>
       <div id="agreePart"><label class="tick"><input type="checkbox" id="agree"><span>I am the child’s parent or guardian, or I am 18 or older, and I agree to saving what is listed here.</span></label>
-      <p class="fine">Saved: your email, the name typed in the game, and progress (beads, words, stars, presents, settings and the cloth design). It is only used to bring the game back. Paintings stay on this device. You can delete everything in Settings. Please write the password down, because we cannot send a new one.</p></div>
-      <div class="row"><button id="joinGo">Create account</button><button type="button" class="plain shut">Close</button></div></form>
+      <p class="fine">Saved: your email, the name typed in the game, and progress (beads, words, stars, presents, settings and the cloth design). It is only used to bring the game back. Paintings stay on this device. You can delete everything in Settings.</p></div>
+      <div class="row"><button id="joinGo">Create account</button><button type="button" id="forgot" class="plain">Forgot password?</button><button type="button" class="plain shut">Close</button></div></form>
+    <div id="mailed" hidden><h2>Check your email</h2><p id="mailedText"></p><div class="row"><button type="button" class="shut">Carry on playing</button></div></div>
+    <form id="newPass" hidden><h2>Choose a new password</h2>
+      <label for="freshPass" id="freshFor">New password</label><input id="freshPass" class="text" type="password" autocomplete="new-password" maxlength="70" required>
+      <div class="row"><button>Save password</button><button type="button" class="plain shut">Close</button></div></form>
     <div id="joined" hidden><h2>All safe!</h2><p id="joinedText"></p><div class="row"><button type="button" class="shut">Carry on playing</button></div></div>
     <div id="sure" hidden><h2>Delete the account?</h2><p>The account and everything saved in it will be gone for good. The game on this device stays.</p><div class="row"><button type="button" id="sureYes">Delete it</button><button type="button" class="plain shut">Keep it</button></div></div>
     <p id="acctError" role="alert"></p>
