@@ -3,9 +3,12 @@ import * as T from '../lib/three.module.js';
 import { buildWorld, buildLot, person, vehicle, ankara, MAMA, BABA, BISI } from './world.js';
 import { uniform } from './models.js';
 import { FOODS, THINGS, NUMBERS, SAY, GUIDE } from './words.js';
-import { startAudio, fetchVoices, setSound, tuneAudio, speak, hush, canSay, voiceLength, sfx, accents, voiceCredit } from './audio.js';
+import { startAudio, fetchVoices, setSound, setFestive, tuneAudio, speak, hush, canSay, voiceLength, sfx, accents, voiceCredit } from './audio.js';
 import { CONTACTS, TALKS, portraits } from './phone.js';
 import { places, ICON } from './inside.js';
+import { confetti } from './fun.js';
+import { putOn, PART } from './wear.js';
+import { GIFTS } from './christmas.js';
 import { route } from './path.js';
 import * as Jam from './jam-rules.js';
 import * as Ayo from './ayo-rules.js';
@@ -33,14 +36,14 @@ let ratio = Math.min(devicePixelRatio, 1.75);
 renderer.setPixelRatio(ratio); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
 renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.14;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.1, 320), W = buildWorld(scene), lot = buildLot(scene);
-W.lit = save.done.slice(); W.tods = W.lit.filter(Boolean).length; W.flow = !!save.done[2];
+W.lit = save.done.slice(); W.tods = W.lit.filter(Boolean).length; W.flow = !!save.done[2]; const paper = confetti(scene);
 
 const ROOM_SUN = V(0, 0, -1); let me, dress = [], atSchool = false; // everyone wears the uniform at school
 const LEGS = ['#1f3f6b', '#2b3a5c', '#5a2a4e', '#17453a', '#4a2358', '#24406e', '#12306b', '#174a36'];
 const looks = who => ({ skin: '#7d4c33', cloth: atSchool ? uniform() : (dress[save.fit] ||= ankara(...FITS[save.fit])), shoes: '#ffffff', size: 1.02, ...(who === 'boy' ? { hair: 'low', trousers: atSchool ? '#1f3f6b' : LEGS[save.fit] } : { hair: 'puffs', ribbon: '#e8344e', beads: '#ffd23c' }) });
 function makeMe() {
   const at = me ? me.position.clone() : V(0.4, 0, 6.6), ry = me ? me.rotation.y : 0;
-  me?.removeFromParent(); me = person(looks(save.who)); me.position.copy(at); me.rotation.y = ry; scene.add(me);
+  me?.removeFromParent(); me = person(looks(save.who)); for (const k in save.wear) putOn(me, save.wear[k]); me.position.copy(at); me.rotation.y = ry; scene.add(me);
 }
 makeMe();
 
@@ -345,7 +348,7 @@ function follows(dt) {
 }
 const inside = places({
   $, W, scene, wait, panel, shut, heard, label, tag, bead, save, keep, learn, thing, fade, view, mixUp, stroll, street, hud, follow: () => follow(),
-  uniform(on) { atSchool = on; makeMe(); }, get me() { return me; }, get mode() { return mode; }, set mode(v) { mode = v; if (v !== 'walk') { goal = visit = null; legs = []; down = false; } }, get here() { return here; }, set here(v) { here = v; },
+  paper, dress: makeMe, uniform(on) { if (on !== atSchool) { atSchool = on; makeMe(); } }, get me() { return me; }, get mode() { return mode; }, set mode(v) { mode = v; if (v !== 'walk') { goal = visit = null; legs = []; down = false; } }, get here() { return here; }, set here(v) { here = v; },
   set goal(v) { headTo(v); }, set visit(v) { visit = v; }, set frame(v) { frame = v; }, get tapping() { return tapping; }, set tapping(v) { tapping = v; }, set shake(v) { shake = still ? 0 : v; },
 });
 for (const id in W.doors) W.doors[id].g.userData.door = id;
@@ -434,7 +437,7 @@ function step(dt) {
   PEOPLE.forEach(p => { p.mark.off = mode !== 'walk' || here !== street || !!save.done[p.i] || p === near; });
   const k = 1 - Math.exp(-dt * (mode === 'walk' ? 5 : 3)); view.pos.lerp(view.wantPos, k); view.look.lerp(view.wantLook, k); const cover = mode === 'title' ? (cam.aspect > 1.1 ? 0 : $('start').firstElementChild.offsetHeight) : panelH(); view.off += (cover / 2 - view.off) * k;
   cam.position.copy(view.pos); if (shake > 0) { shake -= dt; cam.position.y += Math.sin(t * 60) * shake * 0.18; } cam.lookAt(view.look); cam.setViewOffset(size.w, size.h, 0, view.off - (frame ? 34 : 0), size.w, size.h); cam.updateMatrixWorld();
-  W.sky.position.copy(cam.position);
+  W.sky.position.copy(cam.position); W.indoors = lot.visible ? 0 : here.sky || 0; paper.step(dt, t);
   const L = W.leaves.material, hide = mode !== 'title' && (cam.position.z > 7 && Math.abs(me.position.x - 9.6) < 4.5 && me.position.z < 8); L.opacity += ((hide ? 0.22 : 1) - L.opacity) * k; L.depthWrite = L.opacity > 0.9;
   W.update(dt, t, lot.visible ? lot.position : mode === 'show' ? view.look : here !== street ? ROOM_SUN : me.position, me.position, still, lot.visible || here !== street); foods(dt, t); drawSeeds(dt);
   W.pitGlow.forEach((g, i) => { g.material.opacity += ((g.on ? 0.65 + Math.sin(t * 5 + i) * 0.3 : 0) - g.material.opacity) * 0.2; });
@@ -458,6 +461,11 @@ function dresses(box, some) {
 function people(box) {
   box.replaceChildren(...['girl', 'boy'].map(who => { const b = document.createElement('button'), i = document.createElement('img'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', save.who === who); i.src = faces[who]; i.alt = ''; b.append(i, who === 'girl' ? 'Girl' : 'Boy'); b.onclick = () => { save.who = who; keep(); sfx.tap(); makeMe(); people(box); }; return b; }));
 }
+// The presents from Father Christmas: she can wear one on her head and one on her body.
+function gifts() {
+  const got = GIFTS.filter(x => save.snow?.got?.includes(x.id)); $('giftPart').hidden = !got.length; const wear = (save.wear ||= {});
+  $('gifts').replaceChildren(...got.map(x => { const b = document.createElement('button'), part = PART[x.id]; b.textContent = x.name; b.setAttribute('aria-pressed', wear[part] === x.id); b.onclick = () => { if (wear[part] === x.id) delete wear[part]; else wear[part] = x.id; keep(); sfx.tap(); makeMe(); gifts(); }; return b; }));
+}
 function apply() { // puts every setting into effect
   document.body.classList.toggle('english', set.hear === 'en'); tuneAudio(set); setSound(save.sound); W.force = { day: 0, sunset: 2, night: 3 }[set.sky] ?? null; if (!set.calls && ringing) stopRing();
   for (const g of ['hear', 'accent', 'sky']) for (const b of $(g + 'Pick').children) b.setAttribute('aria-checked', b.dataset.v === set[g]);
@@ -473,11 +481,16 @@ accents().then(list => {
 voiceCredit().then(c => { $('credit').textContent = c; });
 for (const k of ['voice', 'music', 'fx']) { $(k + 'Vol').oninput = e => { set[k] = e.target.value / 100; apply(); }; $(k + 'Vol').onchange = () => { if (k === 'voice') speak({ ...say('mama', 'welldone'), quick: 1 }); if (k === 'fx') sfx.good(); }; }
 $('soundOn').onchange = e => { save.sound = e.target.checked; apply(); }; $('callsOn').onchange = e => { set.calls = e.target.checked; apply(); };
-$('setBtn').onclick = () => { $('settings').hidden = false; $('name2').value = save.name; dresses($('fits2')); people($('who2')); apply(); sfx.tap(); };
+$('setBtn').onclick = () => { $('settings').hidden = false; $('name2').value = save.name; dresses($('fits2')); people($('who2')); gifts(); apply(); sfx.tap(); };
 $('setClose').onclick = () => { save.name = $('name2').value.trim() || save.name; keep(); hush(); $('settings').hidden = true; };
 dresses($('fits'), 4); people($('who1')); apply();
 $('name').value = save.name; $('go').disabled = false; $('go').textContent = save.name ? 'Carry on' : 'Go to the street';
-$('form').onsubmit = e => { e.preventDefault(); save.name = $('name').value.trim() || 'Friend'; keep(); startAudio(); apply(); sfx.good(); $('start').hidden = true; $('hud').hidden = false; $('name').blur(); hud(); mode = 'walk'; };
+$('form').onsubmit = e => { e.preventDefault(); save.name = $('name').value.trim() || 'Friend'; keep(); startAudio(); apply(); sfx.good(); $('start').hidden = true; $('hud').hidden = false; $('name').blur(); hud(); mode = 'walk'; if (W.festive) tidings(); };
+// At Christmas the game opens with a greeting and falling paper.
+async function tidings() {
+  setFestive(true); await wait(0.5); $('bYo').textContent = SAY.xmas.yo; $('bEn').textContent = `Merry Christmas, ${save.name}!`; $('banner').hidden = false; speak(say('street', 'xmas')); const p = me.position; paper.burst(V(p.x, 4.5, p.z + 1), 240, 13); sfx.lights();
+  for (let i = 0; i < 3; i++) { W.burst(p.x - 7 + i * 7, 12 + i % 2 * 2, -14); await wait(0.7); } await wait(2.2); $('banner').hidden = true;
+}
 $('wordsBtn').onclick = () => {
   const list = all(), n = save.words.length; $('bookNote').textContent = n ? `You have found ${n} of ${Object.keys(list).length}. Tap a word to hear it.` : 'No words yet. Tap a house, a tree, a car or the goat to find your first one.';
   const known = inside.verses(); $('verseHead').hidden = !known.length; $('verseList').replaceChildren(...known.map(v => { const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small'); b.textContent = v.text; s.textContent = v.ref; b.append(s); b.onclick = () => speak(v.say); li.append(b); return li; }));

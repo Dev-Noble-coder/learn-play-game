@@ -1,7 +1,8 @@
 # Learn and Play
 
 A gentle 3D street game: walk around, learn Yoruba words at the market, play Ayò, answer pretend phone calls, clear 300 go-slows, hear
-Bible stories in the church, and play with friends at school.
+Bible stories in the church, play with friends at school, and visit Father Christmas in the snow village.
+From 1 December to 6 January the whole street is dressed for Christmas (add `?christmas=1` to the address to see it at any time).
 
 - **Play it on this computer:** run `node tools/serve.mjs`, then open http://localhost:5178
 - **Play it online:** https://learn-play-game.vercel.app (Vercel) or https://dev-noble-coder.github.io/learn-play-game/

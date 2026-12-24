@@ -24,6 +24,10 @@
 <link rel="modulepreload" href="js/friends.js">
 <link rel="modulepreload" href="js/school-rules.js">
 <link rel="modulepreload" href="js/path.js">
+<link rel="modulepreload" href="js/snow.js">
+<link rel="modulepreload" href="js/christmas.js">
+<link rel="modulepreload" href="js/fun.js">
+<link rel="modulepreload" href="js/wear.js">
 <link rel="modulepreload" href="lib/RoundedBoxGeometry.js">
 <link rel="modulepreload" href="lib/BufferGeometryUtils.js">
 </head>
@@ -117,6 +121,8 @@
     <div id="who2" class="whos" role="radiogroup" aria-labelledby="who2L"></div>
     <h3>My clothes <small id="beadCount"></small></h3>
     <div id="fits2" class="fits" role="radiogroup" aria-label="My clothes"></div>
+    <div id="giftPart" hidden><h3>My presents</h3>
+    <div id="gifts" class="pick" role="group" aria-label="My presents"></div></div>
     <h3><label for="name2">My name</label></h3>
     <input id="name2" class="text" maxlength="14" autocomplete="off" spellcheck="false">
     <div class="row"><button id="setClose">Done</button><button id="again" class="plain">Start the day again</button></div>
@@ -127,7 +133,7 @@
 <section id="start">
   <div class="card">
     <h1>Learn and Play</h1>
-    <p>Help your neighbours, hear Bible stories in church, and meet your friends at school.</p>
+    <p>Help your neighbours, hear Bible stories in church, meet your friends at school, and find Father Christmas in the snow.</p>
     <form id="form">
       <label for="name">What is your name?</label>
       <input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Type your name">

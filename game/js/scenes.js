@@ -1,4 +1,4 @@
-// The six Bible stories as little 3D scenes that pop up from a giant storybook on the church stage.
+// The Bible stories as little 3D scenes that pop up from a giant storybook on the church stage.
 // Each story gives one step for every line that Aunty Grace says. A step with "tap" waits for her to touch something.
 import * as T from '../lib/three.module.js';
 import { mesh, box, ball, tube, bake, canvasTex, person, goat, food } from './models.js';
@@ -14,6 +14,10 @@ const PAGES = {
   den: ['#4a3a3a', '#7a5c48', c => { c.fillStyle = '#5d4840'; for (const [x, y, r] of [[60, 250, 90], [180, 270, 70], [350, 262, 80], [470, 240, 100], [20, 60, 80], [500, 50, 90], [256, -30, 90]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.fillStyle = '#c9d6e8'; c.beginPath(); c.ellipse(256, 48, 54, 20, 0, 0, 7); c.fill(); }],
   dawn: ['#8a6a58', '#f5c37a', c => { c.fillStyle = '#b28765'; for (const [x, y, r] of [[40, 250, 90], [470, 240, 100], [20, 60, 70], [500, 50, 80]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } sunny(c, 256, 90); }],
   night: ['#141b52', '#44508f', c => { c.fillStyle = '#ffffff'; for (let i = 0; i < 70; i++) { c.globalAlpha = 0.4 + (i % 5) * 0.14; c.fillRect((i * 97) % 512, (i * 53) % 170, 2 + i % 3, 2 + i % 3); } c.globalAlpha = 1; c.fillStyle = '#2b3266'; for (const [x, w, h] of [[0, 90, 70], [80, 60, 96], [150, 80, 60], [330, 70, 84], [396, 60, 58], [450, 70, 92]]) { c.fillRect(x, 280 - h, w, h); c.beginPath(); c.arc(x + w / 2, 280 - h, w * 0.28, Math.PI, 0); c.fill(); } c.fillStyle = '#ffd98a'; for (const x of [28, 104, 180, 356, 416, 478]) c.fillRect(x, 238, 11, 15); }],
+  farm: ['#6fc3ea', '#fdf3cf', c => { hills(c, '#8cc665', '#6fae52'); cloud(c, 380, 60); sunny(c, 80, 60); c.strokeStyle = '#e8cf9a'; c.lineWidth = 26; c.lineCap = 'round'; c.beginPath(); c.moveTo(90, 290); c.quadraticCurveTo(240, 236, 330, 250); c.quadraticCurveTo(420, 258, 470, 222); c.stroke(); }],
+  sea: ['#16205a', '#4d63a6', c => { c.fillStyle = '#ffffff'; for (let i = 0; i < 50; i++) { c.globalAlpha = 0.4 + (i % 5) * 0.14; c.fillRect((i * 97) % 512, (i * 53) % 190, 2 + i % 3, 2 + i % 3); } c.globalAlpha = 1; c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(404, 66, 34, 0, 7); c.fill(); c.fillStyle = '#16205a'; c.beginPath(); c.arc(390, 58, 30, 0, 7); c.fill(); }],
+  crosses: ['#5a4a86', '#f0a070', c => { sunny(c, 256, 190); c.fillStyle = '#4a3550'; c.beginPath(); c.ellipse(256, 300, 330, 92, 0, 0, 7); c.fill(); for (const [x, h] of [[160, 62], [256, 96], [352, 62]]) { c.fillRect(x - 4, 216 - h, 8, h + 14); c.fillRect(x - h * 0.27, 216 - h * 0.74, h * 0.54, 8); } }],
+  morning: ['#7fc6ee', '#ffe2a8', c => { hills(c, '#8cc665', '#6fae52'); sunny(c, 256, 110); cloud(c, 60, 60); cloud(c, 400, 50); }],
   storm: ['#2e3a4d', '#66788a', c => { c.fillStyle = '#4b5a6c'; for (const [x, y, r] of [[40, 40, 70], [150, 20, 80], [270, 36, 76], [390, 18, 84], [490, 46, 66]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }],
 };
 function hills(c, a, b) { c.fillStyle = b; c.beginPath(); c.ellipse(400, 300, 230, 96, 0, 0, 7); c.fill(); c.fillStyle = a; c.beginPath(); c.ellipse(110, 306, 240, 90, 0, 0, 7); c.fill(); }
@@ -23,6 +27,12 @@ export const page = k => (painted[k] ||= canvasTex(512, 280, c => { const [top, 
 
 /* ---------- people, animals and things ---------- */
 const folk = (skin, cloth, more) => person({ skin, cloth, hair: 'low', shoes: '#7a4a2a', size: 0.74, ...more });
+// An angel: the group to move, and the person inside it.
+function messenger() {
+  const angel = new T.Group(), body = person({ skin: '#8a5a3e', cloth: '#ffffff', hair: 'puffs', ribbon: '#ffd23c', shoes: '#ffd23c', size: 0.78 }); angel.add(body); const glow = new T.MeshBasicMaterial({ color: '#fffbe6' }), hoop = mesh(new T.TorusGeometry(0.2, 0.025, 8, 26), new T.MeshBasicMaterial({ color: '#ffe066' }), 0, 1.62, 0, angel); hoop.rotation.x = 1.4;
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = mesh(new T.SphereGeometry(0.2, 14, 10), glow, s * (0.3 + i * 0.13), 0.86 - i * 0.12 + 0.12, -0.16, angel); w.scale.set(1.25, 0.5, 0.25); w.rotation.z = s * (0.75 - i * 0.35); w.castShadow = false; } return [angel, body];
+}
+function pig() { const g = new T.Group(), b = '#f3a9b5'; ball(0.26, b, 0, 0.36, 0, g).scale.set(0.95, 0.9, 1.3); legs(g, '#e08d9c', 0.05, 0.2, 0.12, 0.18); ball(0.18, b, 0, 0.45, 0.33, g); const n = tube(0.085, 0.085, 0.07, '#e08d9c', 0, 0.43, 0.51, g, 14); n.rotation.x = Math.PI / 2; for (const s of [-1, 1]) { ball(0.016, '#7a3a48', s * 0.03, 0.43, 0.55, g); const e = mesh(new T.ConeGeometry(0.07, 0.13, 4), '#e08d9c', s * 0.11, 0.62, 0.3, g); e.rotation.x = 0.5; } eyes(g, 0.08, 0.52, 0.48, 0.022); mesh(new T.TorusGeometry(0.05, 0.016, 6, 12, 5), '#e08d9c', 0, 0.42, -0.36, g); return bake(g); }
 const jesus = size => folk('#7a4a30', '#fffaf0', { hair: 'long', beard: '#2a1810', size });
 const legs = (g, c, r, h, x, z) => { for (const a of [-x, x]) for (const b of [-z, z]) tube(r, r * 0.9, h, c, a, h / 2, b, g, 10); };
 const eyes = (g, x, y, z, r = 0.03) => { for (const s of [-1, 1]) ball(r, '#17130f', s * x, y, z, g); };
@@ -82,7 +92,7 @@ export const SCENES = {
   },
   daniel(k) {
     const { add } = k, dan = add(folk('#6b4129', '#8a5ad8', { hair: 'long', beard: '#2a1810' }), 0, 0, 0.35, 0.25), king = add(folk('#5f3a26', '#c9302c', { crown: '#ffd23c', beard: '#17130f', size: 0.8 }), 2.6, 0, 0.6, -0.8), cats = [[-1.75, 0.55, 0.6], [1.45, 0.75, -0.5], [-1.1, -0.75, 0.4]].map(([x, z, r]) => add(lion(), x, 0, z, r));
-    const angel = new T.Group(), body = person({ skin: '#8a5a3e', cloth: '#ffffff', hair: 'puffs', ribbon: '#ffd23c', shoes: '#ffd23c', size: 0.78 }); angel.add(body); const glow = new T.MeshBasicMaterial({ color: '#fffbe6' }), hoop = mesh(new T.TorusGeometry(0.2, 0.025, 8, 26), new T.MeshBasicMaterial({ color: '#ffe066' }), 0, 1.62, 0, angel); hoop.rotation.x = 1.4; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = mesh(new T.SphereGeometry(0.2, 14, 10), glow, s * (0.3 + i * 0.13), 0.86 - i * 0.12 + 0.12, -0.16, angel); w.scale.set(1.25, 0.5, 0.25); w.rotation.z = s * (0.75 - i * 0.35); w.castShadow = false; } add(angel, 0.75, 0.35, -0.65, -0.1); k.people.push(body); let shy = 0;
+    const [angel, body] = messenger(); add(angel, 0.75, 0.35, -0.65, -0.1); k.people.push(body); let shy = 0;
     k.loop((dt, t) => { angel.position.y = 0.35 + Math.sin(t * 1.7) * 0.07; cats.forEach((c, i) => { if (!c.quiet) c.rotation.z = Math.sin(t * 2 + i * 2) * 0.04; }); });
     return { page: 'home', ground: '#c99f6e', posterPage: 'den', poster: [dan, angel, ...cats], steps: [
       [async () => { await k.pop(dan); dan.act = 'pray'; }],
@@ -126,6 +136,43 @@ export const SCENES = {
       [async () => { k.page('storm'); clouds.forEach((c, i) => k.pop(c, i * 0.12)); wet.visible = true; k.sfx.rain(); k.tween(1.4, u => { sea.wild = 0.04 + u * 0.24; }); pals.forEach(p => { p.act = 'cheer'; }); await k.wait(1.2); await k.tapAll([lord], async () => { await k.tween(0.8, u => lie(1 - u)); k.sfx.good(); }); }, 'tap'],
       [async () => { lord.act = 'cheer'; await k.wait(1.6); wet.visible = false; k.sfx.lights(); await k.tween(1.6, u => { sea.wild = 0.28 * (1 - u) + 0.012; }); pals.forEach(p => { p.act = null; }); }],
       [async () => { k.page('clear'); lord.act = null; lord.wave = 1; clouds.forEach((c, i) => { c.tint.color.set('#ffffff'); c.tint.emissive.set('#ffffff'); k.go(c, [[-3, 0.9, 3][i], 3, -0.9], 1.2); }); await k.pop(sun); pals.forEach(p => { p.act = 'cheer'; }); k.sfx.good(); }],
+    ] };
+  },
+  son(k) {
+    const { add } = k, home = new T.Group(); box(1.25, 0.95, 0.9, '#f3dcb4', 0, 0.47, 0, home); const top = mesh(new T.ConeGeometry(1.05, 0.62, 4), '#b4513a', 0, 1.26, 0, home); top.rotation.y = Math.PI / 4; box(0.34, 0.58, 0.04, '#7a4527', 0.1, 0.29, 0.46, home); box(0.24, 0.24, 0.04, '#6fb3cf', -0.36, 0.6, 0.46, home); add(bake(home), -2.5, 0, -0.75);
+    const dad = add(folk('#6b4129', '#3f7fc0', { hair: 'long', hairColor: '#efeae4', beard: '#efeae4', size: 0.86 }), -1.45, 0, -0.1, 0.6), son = add(folk('#7d4c33', '#e8b45c', { size: 0.74 }), -0.6, 0, 0.25, 0.3), bag = add(new T.Group(), -0.2, 0, 0.6); ball(0.17, '#c98d45', 0, 0.15, 0, bag); tube(0.05, 0.09, 0.1, '#9a6428', 0, 0.33, 0, bag, 10); for (let i = 0; i < 4; i++) ball(0.05, '#ffd23c', -0.2 + i * 0.13, 0.05, 0.18, bag);
+    const pigs = [[-1.2, 0.5, 0.7], [0.1, 0.9, -0.4], [1.7, 0.45, -0.9]].map(([x, z, r]) => add(pig(), x, 0, z, r)), trough = add(new T.Group(), 0.35, 0, 0.1); box(1.2, 0.2, 0.36, '#8f5633', 0, 0.12, 0, trough, 0.04); box(1.06, 0.04, 0.24, '#d9b25b', 0, 0.23, 0, trough);
+    const feast = add(new T.Group(), 1.75, 0, 0.55); box(1.35, 0.07, 0.6, '#ffffff', 0, 0.5, 0, feast, 0.02); for (const s of [-1, 1]) box(0.07, 0.5, 0.4, '#8f5633', s * 0.55, 0.25, 0, feast); tube(0.17, 0.17, 0.16, '#ff9ec2', 0, 0.62, 0, feast, 20); ball(0.05, '#e8344e', 0, 0.74, 0, feast); for (const s of [-1, 1]) ball(0.1, '#ffb02e', s * 0.4, 0.6, 0, feast);
+    const flags = add(new T.Group(), 0, 2.75, -0.8); for (let i = 0; i < 13; i++) { const f = mesh(new T.ConeGeometry(0.13, 0.26, 3), ['#e8344e', '#ffd23c', '#35b56a', '#2b9fc4'][i % 4], -2.7 + i * 0.45, -Math.sin(i / 12 * Math.PI) * 0.3, 0, flags); f.rotation.x = Math.PI; f.scale.z = 0.2; } let page = 0;
+    return { page: 'farm', ground: '#8fbf5a', poster: [home, dad, son, feast, flags], steps: [
+      [async () => { k.pop(home); k.pop(dad, 0.15); k.pop(son, 0.3); await k.pop(bag, 0.5); await k.wait(1.2); if (page) return; bag.visible = false; son.rotation.y = 1.5; son.walk = 1; dad.wave = 1; await k.tween(2.6, u => { if (!page) son.position.x = -0.6 + u * 4.2; }); if (page) return; son.walk = 0; son.visible = false; dad.wave = 0; }], // she may turn the page before he has gone
+      [async () => { page = 1; k.page('hills'); k.ground('#c9a96a'); home.visible = dad.visible = bag.visible = false; son.walk = 0; son.position.set(-0.45, 0, -0.35); son.rotation.y = 0.4; k.pop(son); k.pop(trough, 0.1); pigs.forEach((p, i) => k.pop(p, 0.2 + i * 0.12)); await k.wait(0.8); await k.tapAll(pigs, async p => { k.sfx.oink(); k.word('Oink!', p, 1); await k.tween(0.4, u => { p.position.y = Math.sin(u * Math.PI) * 0.35; }); }); }, 'tap'],
+      [async () => { k.page('farm'); k.ground('#8fbf5a'); pigs.forEach(p => { p.visible = false; }); trough.visible = false; k.pop(home); k.pop(dad); dad.position.set(-1.6, 0, 0); dad.rotation.y = 1.4; son.position.set(3.3, 0, 0.3); son.rotation.y = -1.5; son.walk = 1; k.go(son, [1.6, 0, 0.3], 2).then(() => { son.walk = 0; }); await k.wait(0.6); await k.tapAll([dad], async () => { k.sfx.good(); dad.walk = 1; await k.go(dad, [0.95, 0, 0.28], 1.3, 0, 1); dad.walk = 0; }); }, 'tap'],
+      [async () => { dad.rotation.y = 1.1; son.rotation.y = -1.1; await k.go(son, [1.42, 0, 0.3], 0.4); k.word('♥', dad, 1.8); k.sfx.lights(); await k.wait(0.9); son.rotation.y = -0.2; dad.rotation.y = 0.2; k.go(dad, [-0.75, 0, 0.5], 0.7); k.go(son, [0.15, 0, 0.6], 0.7); await k.wait(0.7); k.pop(feast); await k.pop(flags); dad.act = son.act = 'cheer'; k.sfx.good(); }],
+    ] };
+  },
+  peter(k) {
+    const { add } = k, sea = water(k, 0.16), boat = hull(2.3, 0.55, 0.95, '#b87340', '#7a4527'); bake(boat); add(boat, -1.75, 0, -0.1); const pals = [['#6b4129', '#4f8f7a', -0.55], ['#86543a', '#c9824f', 0.1]].map(([s, c, x], i) => { const p = folk(s, c, { size: 0.6, hair: i ? 'scarf' : 'low', scarf: '#e8d3a8', beard: '#2a1810' }); p.position.set(x, 0.4, 0.15); p.rotation.y = 0.9; boat.add(p); k.people.push(p); return p; });
+    const pete = add(folk('#5c3a28', '#ff8a1f', { size: 0.66, beard: '#17130f' }), -1.15, 0.45, 0.2, 1.1), lord = add(jesus(0.82), 2.3, 0.2, 0.1, -0.9), clouds = [-1.8, 0.1, 1.9].map(x => add(puffs('#5d6b7c'), x, 2.85, -0.7)); let bob = 0.05;
+    k.loop((dt, t) => { boat.position.y = Math.sin(t * 1.7) * bob; boat.rotation.z = Math.sin(t * 1.3) * bob; });
+    return { page: 'sea', ground: '#2f5f9a', poster: [boat, pete, lord], steps: [
+      [async () => { k.pop(boat); k.pop(pete, 0.1); await k.wait(0.8); await k.pop(lord); k.sfx.lights(); lord.walk = 0.5; await k.go(lord, [1.45, 0.2, 0.3], 1.6); lord.walk = 0; }],
+      [async () => { lord.wave = 1; await k.tapAll([pete], async () => { k.sfx.seed(1); await k.go(pete, [-0.35, 0.2, 0.55], 0.8, 0.5); pete.walk = 0.7; await k.go(pete, [0.35, 0.2, 0.5], 1.2); pete.walk = 0; pals.forEach(p => { p.act = 'cheer'; }); }); lord.wave = 0; }, 'tap'],
+      [async () => { k.page('storm'); clouds.forEach((c, i) => k.pop(c, i * 0.1)); sea.wild = 0.12; bob = 0.12; pals.forEach(p => { p.act = null; }); k.sfx.rain(); pete.act = 'cheer'; k.tween(1.2, u => { pete.position.y = 0.2 - u * 0.52; }); await k.wait(1.1); await k.tapAll([lord], async () => { await k.go(lord, [0.85, 0.2, 0.5], 0.6); k.sfx.good(); await k.tween(0.8, u => { pete.position.y = -0.32 + u * 0.52; }); pete.act = null; }); }, 'tap'],
+      [async () => { k.page('morning'); clouds.forEach(c => { c.visible = false; }); k.tween(1, u => { sea.wild = 0.12 - u * 0.09; bob = 0.12 - u * 0.08; }); k.word('♥', pete, 1.6); k.sfx.lights(); pete.rotation.y = 0.6; lord.rotation.y = -0.5; pete.act = 'cheer'; pals.forEach(p => { p.act = 'pray'; }); }],
+    ] };
+  },
+  alive(k) {
+    const { add } = k, cave = new T.Group(); for (const [x, y, z, r, c] of [[0, 0.7, -0.5, 1.15, '#b9ab98'], [-0.95, 0.45, -0.35, 0.75, '#a89a87'], [0.95, 0.5, -0.4, 0.8, '#a89a87'], [-0.35, 1.35, -0.55, 0.7, '#c7baa7'], [0.5, 1.3, -0.6, 0.65, '#b9ab98']]) ball(r, c, x, y, z, cave).scale.z = 0.7; for (let i = 0; i < 7; i++) ball(0.13, '#6fae52', -1.4 + i * 0.47, 0.06, 0.28, cave); tube(0.56, 0.56, 0.12, '#3a2f2a', 0, 0.6, 0.33, cave, 30).rotation.x = Math.PI / 2; add(bake(cave), 0.55, 0, -0.45);
+    const shine = add(mesh(new T.CircleGeometry(0.52, 30), new T.MeshBasicMaterial({ color: '#fff2b0' }), 0, 0, 0), 0.55, 0.6, -0.05), rock = new T.Group(); const disc = tube(0.62, 0.62, 0.2, '#8f8375', 0, 0, 0, rock, 30); disc.rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) ball(0.07, '#7d7265', Math.cos(i * 1.26) * 0.34, Math.sin(i * 1.26) * 0.34, 0.09, rock).scale.z = 0.4; bake(rock); add(rock, 0.55, 0.62, 0.12);
+    const pals = [['#86543a', '#7b2d8b', -2.35, 0.55, 0.9, { hair: 'scarf', scarf: '#dcecff' }], ['#6b4129', '#4f8f7a', -1.7, 0.85, 0.7, { hair: 'scarf', scarf: '#f3e3c8' }], ['#5c3a28', '#c9824f', -1.95, 0, 0.8, { beard: '#2a1810' }]].map(([s, c, x, z, r, m]) => add(folk(s, c, { size: 0.68, ...m }), x, 0, z, r)), [angel, body] = messenger(); add(angel, 1.75, 0.3, 0.2, -0.5); k.people.push(body); const lord = add(jesus(0.9), -0.45, 0, 0.55, -0.35);
+    const halo = add(mesh(new T.CircleGeometry(1.15, 40), new T.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0.55, depthWrite: false }), 0, 0, 0), -0.45, 0.95, 0.15), blooms = Array.from({ length: 12 }, (_, i) => { const f = new T.Group(); tube(0.015, 0.015, 0.2, '#3f8f45', 0, 0.1, 0, f, 6); ball(0.07, ['#ffffff', '#ff9ec2', '#ffd23c'][i % 3], 0, 0.24, 0, f); return add(bake(f), -2.8 + i * 0.5, 0, 1.2 - (i % 3) * 0.12); }); halo.castShadow = shine.castShadow = false;
+    k.loop((dt, t) => { angel.position.y = 0.3 + Math.sin(t * 1.7) * 0.06; });
+    return { page: 'crosses', ground: '#8a7a68', posterPage: 'morning', poster: [cave, shine, halo, lord, ...blooms], steps: [
+      [async () => { pals.forEach((p, i) => k.pop(p, 0.3 + i * 0.25)); await k.wait(1.2); pals.forEach(p => { p.act = 'pray'; }); }],
+      [async () => { k.page('morning'); k.ground('#8fbf5a'); k.pop(cave); k.pop(rock, 0.2); await k.wait(0.8); await k.tapAll([rock], async () => { k.bump(); k.sfx.boom(); shine.visible = true; await k.tween(1.2, u => { rock.position.x = 0.55 + u * 1.35; rock.rotation.z = -u * 2.2; }); k.sfx.lights(); }); }, 'tap'],
+      [async () => { await k.pop(angel); body.wave = 1; pals.forEach(p => { p.act = null; }); await k.wait(0.8); k.sfx.good(); }],
+      [async () => { k.sfx.lights(); k.pop(halo); await k.pop(lord); lord.wave = 1; blooms.forEach((b, i) => k.pop(b, i * 0.08)); await k.wait(0.6); pals.forEach(p => { p.act = 'cheer'; }); k.sfx.good(); }],
     ] };
   },
 };

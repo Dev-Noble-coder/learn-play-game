@@ -1,6 +1,7 @@
 // Every word is spoken by a family recording if there is one, then the computer voice, and then a talking drum
 // that copies the low, middle and high tones of the word, as the real drum does.
 import { tones } from './words.js';
+import { SONGS } from './christmas.js';
 
 let ctx, out, voice, music, fx, on = true, timer = 0, beat = 0, nextAt = 0, talking = [], turn = 0;
 let set = { hear: 'both', accent: 'ng', voice: 1, music: 0.6, fx: 0.8 }, family = {}, made = { yo: '', en: {}, spare: {}, packs: {} };
@@ -59,8 +60,8 @@ function drum(text, t) {
 // The computer voices come in packs: one sound file for each voice, and a list of where every clip starts in it.
 // Every clip is made beforehand, so playing never uses up a voice plan. If a clip is missing or will not load, the default voice says it.
 const pack = lang => (lang === 'yo' ? made.yo : made.en[set.accent] || made.en.ng), spare = lang => made.spare?.[lang];
-// The church and the school have packs of their own, such as "en-ng-spitch-church", which are fetched when she goes in.
-const holder = (p, id) => [p, `${p}-church`, `${p}-school`].find(n => made.packs[n]?.at[id]), clip = (p, id) => made.packs[holder(p, id)]?.at[id];
+// The church, the school and the other rooms have packs of their own, such as "en-ng-spitch-church", which are fetched when she goes in.
+const holder = (p, id) => [p, ...['church', 'school', 'snow', 'studio'].map(r => `${p}-${r}`)].find(n => made.packs[n]?.at[id]), clip = (p, id) => made.packs[holder(p, id)]?.at[id];
 const mine = (lang, id) => lang === 'yo' && family[id], has = (lang, id) => !!id && !!(mine(lang, id) || clip(pack(lang), id) || clip(spare(lang), id));
 const name = (lang, id) => mine(lang, id) || `${pack(lang)}/${id}`;
 const load = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
@@ -79,7 +80,7 @@ async function part(lang, id) {
 function soon(lang, id) { const a = get(lang, id); if (length[name(lang, id)]) return a; const b = part(lang, id).catch(() => null); return Promise.race([a.then(c => c || b), b.then(c => c || a)]); }
 // Starts the voices downloading while she is still typing her name.
 export async function fetchVoices(s) { set = { ...s }; await listed; for (const l of set.hear === 'en' ? ['en'] : set.hear === 'yo' ? ['yo'] : ['yo', 'en']) { const id = Object.keys(made.packs[pack(l)]?.at || {})[0]; if (id) await slice(pack(l), id).catch(() => {}); } }
-// Fetches the sound file of the church or the school. Its clips are only unpacked when they are needed, to save memory on phones.
+// Fetches the sound file of a room, such as the church. Its clips are only unpacked when they are needed, to save memory on phones.
 export async function fetchRoom(room) { await listed; const p = [pack('en'), spare('en')].find(n => made.packs[`${n}-${room}`]), id = p && Object.keys(made.packs[`${p}-${room}`].at)[0]; if (id) await slice(p, id).catch(() => {}); }
 export const accents = () => listed.then(() => Object.keys(made.en));
 export const voiceCredit = () => listed.then(() => made.credit || '');
@@ -143,6 +144,11 @@ export const sfx = {
   clap: () => ctx && Array.from({ length: 9 }, (_, i) => hiss(ctx.currentTime + i * 0.13 + Math.random() * 0.03, 0.07, 1500, 0.35)),
   rain: () => ctx && hiss(ctx.currentTime, 3.6, 900, 0.16),
   roar: () => ctx && [0, 0.4].forEach(d => tone(130, ctx.currentTime + d, 0.55, { to: 72, vol: 0.13, type: 'sawtooth' })),
+  oink: () => ctx && [0, 0.16].forEach(d => tone(210, ctx.currentTime + d, 0.12, { to: 135, vol: 0.09, type: 'sawtooth' })),
+  throw: () => ctx && hiss(ctx.currentTime, 0.22, 1300, 0.3),
+  paper: () => ctx && [0, 0.09, 0.17].forEach(d => hiss(ctx.currentTime + d, 0.09, 3200, 0.4)),
+  tin: () => ctx && [0, 0.07, 0.16].forEach((d, i) => tone(1250 - i * 190, ctx.currentTime + d, 0.16, { to: 900 - i * 150, vol: 0.12, type: 'square' })),
+  chime: k => ctx && [[1, 0.24, 1.5], [2.76, 0.06, 0.5], [2, 0.07, 0.9]].forEach(([m, v, l]) => tone(523 * 2 ** (k / 12) * m, ctx.currentTime, l, { vol: v })),
   boom: () => ctx && tone(120, ctx.currentTime, 0.5, { to: 45, vol: 0.3 }),
 };
 
@@ -152,10 +158,19 @@ const TUNES = {
   church: { line: [0, 4, 7, 12, 7, 4, 7, 4, 5, 9, 12, 17, 12, 9, 12, 9, 0, 4, 7, 12, 7, 4, 7, 4, -1, 2, 7, 11, 7, 2, 7, 2], bass: [0, 0, 5, 5, 0, 0, -5, -5], beat: 0.4 },
   school: { line: [0, null, 4, 4, 7, null, 4, null, 5, null, 9, 9, 7, null, 4, null, 0, null, 4, 4, 7, 9, 12, null, 11, 9, 7, 5, 4, 2, 0, null], bass: [0, 0, 5, 0, 0, 0, 7, 0], beat: 0.27 },
 };
-let now = TUNES.street; export const setTune = k => { now = TUNES[k]; beat = 0; };
+let now = TUNES.street, carol = null, festive = false, last = -1; // carol: which song is playing, and which note of it
+const nextCarol = only => { last = last < 0 ? Math.random() * SONGS.length | 0 : (last + 1) % SONGS.length; carol = { s: SONGS[last], n: 0, only }; };
+export const setTune = k => { now = TUNES[k]; beat = 0; carol = null; if (k === 'snow') nextCarol(true); }; // the snow village plays nothing but carols
+export const setFestive = v => { festive = v; if (v && now === TUNES.street) nextCarol(false); }; // at Christmas the street plays a carol after every four rounds of its own tune
+function sing() { // one note of a carol on soft bells, with a low note under it that fits
+  const [k, d] = carol.s.notes[carol.n], long = d * carol.s.beat, root = [2, 11, 7].includes(k % 12) && carol.n % 4 ? 7 : [5, 9, 10].includes(k % 12) ? 5 : 0;
+  tone(523 * 2 ** (k / 12), nextAt, Math.max(0.7, long * 1.4), { vol: 0.3, dest: music }); tone(1046 * 2 ** (k / 12), nextAt, 0.5, { vol: 0.09, dest: music }); if (carol.n % 3 === 0 || d >= 2) { tone(131 * 2 ** (root / 12), nextAt, 1.1, { vol: 0.5, dest: music }); tone(262 * 2 ** ((root + 4) / 12), nextAt + 0.02, 0.9, { vol: 0.1, type: 'triangle', dest: music }); }
+  nextAt += long; if (++carol.n >= carol.s.notes.length) { nextAt += 1.6; const { only } = carol; carol = null; beat = 0; if (only) nextCarol(true); }
+}
 function tune() {
   if (!ctx || ctx.state !== 'running') return;
   if (nextAt < ctx.currentTime - 1) nextAt = ctx.currentTime + 0.1;
+  while (carol && nextAt < ctx.currentTime + 0.35) sing(); if (!now || carol) return; if (festive && now === TUNES.street && beat >= 128) return nextCarol(false);
   while (nextAt < ctx.currentTime + 0.35) {
     const s = now.beat, n = now.line[beat % 32], up = beat % 2;
     if (beat % 16 !== 15 && n !== null) tone(330 * 2 ** (n / 12), nextAt, 0.75, { type: 'triangle', vol: 0.34, dest: music });

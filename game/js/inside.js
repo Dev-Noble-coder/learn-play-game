@@ -7,6 +7,8 @@ import { CHURCH, STORIES } from './stories.js';
 import { SCHOOL, FRIENDS } from './friends.js';
 import { SHAPES, COLORS, pattern, oddOne, sharing, same, picture, nameOf } from './school-rules.js';
 import { NUMBERS } from './words.js';
+import { SNOW } from './christmas.js';
+import { snowRoom, snowPlay } from './snow.js';
 import { portraits } from './phone.js';
 import { route } from './path.js';
 import { sfx, speak, hush, fetchRoom, setTune } from './audio.js';
@@ -14,8 +16,11 @@ import { sfx, speak, hush, fetchRoom, setTune } from './audio.js';
 export const ICON = {
   church: 'M12 2v5M10 4h4M5 21V11l7-4 7 4v10ZM10 21v-5a2 2 0 0 1 4 0v5', school: 'M2 9l10-5 10 5-10 5ZM6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500M22 9v6', out: 'M13 4H5v16h8M10 12h11M17 8l4 4-4 4', seat: 'M6 4v9h11M6 13v7M17 13v7M6 17h11', music: 'M9 18V6l10-2v11M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z',
   friend: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c.500-4.500 3.500-7 8-7s7.500 2.500 8 7', board: 'M3 4h18v12H3ZM8 21l2-5M16 21l-2-5M7 8h6M7 11h9', stop: 'M6 6l12 12M18 6 6 18',
+  snow: 'M12 2v20M3.500 7l17 10M20.500 7l-17 10M12 6l-2.500-2M12 6l2.500-2M12 18l-2.500 2M12 18l2.500 2', gift: 'M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8C8 8 7 3 10 3s2 5 2 5 0-5 3-5 1 5-3 5Z', man: 'M12 10a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM12 21a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11ZM12 13v.01M12 16.500v.01', ball: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8 10c1-1.500 2-2 3.500-2', bell: 'M5 17h14l-1.500-3V10a5.500 5.500 0 0 0-11 0v4ZM10 20a2 2 0 0 0 4 0M12 4.500V3',
 };
-const TEXT = { ...CHURCH, ...SCHOOL }, NAMES = { grace: 'Aunty Grace', bello: 'Mrs Bello', ...Object.fromEntries(FRIENDS.map(f => [f.id, f.name])) };
+const TEXT = { ...CHURCH, ...SCHOOL, ...SNOW }, NAMES = { grace: 'Aunty Grace', bello: 'Mrs Bello', noel: 'Father Christmas', ...Object.fromEntries(FRIENDS.map(f => [f.id, f.name])) };
+// The word she learns at each door, its name on the button, and what is said when she comes in.
+const PLACE = { church: ['soosi', 'Church', 'Go into the church', 'grace-hello'], school: ['ileiwe', 'School', 'Go into the school', 'bello-hello'], snow: ['yinyin', 'Snow', 'Go into the snow village', 'noel-hello'] };
 const never = new Promise(() => {}), V = (x, y, z) => new T.Vector3(x, y, z), any = a => a[Math.random() * a.length | 0];
 // "Jesus Loves Me" (William Bradbury, 1862), one note for every tap on the keys.
 const TUNE = [7, 4, 4, 2, 4, 7, 7, 9, 9, 12, 9, 9, 7, 7, 7, 4, 4, 2, 4, 7, 7, 9, 9, 7, 0, 4, 2, 0];
@@ -40,17 +45,17 @@ export function places(kit) {
   // Runs a story, a lesson or a game. The Stop button in the corner ends it at any moment: whatever was waiting then waits for ever.
   async function activity(fn, tidy) {
     const my = ++token, live = async p => { const v = await p; if (my !== token) await never; return v; }; const stopped = new Promise(r => { stopNow = r; }); kit.mode = 'busy'; kit.hud();
-    try { await Promise.race([fn(live), stopped]); } finally { token++; stopNow = null; settle(); kit.frame = null; hush(); shut(); $('stories').hidden = true; if (stage) { stage.end(); stage = null; } tidy?.(); kit.mode = 'walk'; kit.hud(); }
+    try { return await Promise.race([fn(live), stopped]); } finally { token++; stopNow = null; settle(); kit.frame = null; hush(); shut(); $('stories').hidden = true; if (stage) { stage.end(); stage = null; } tidy?.(); kit.mode = 'walk'; kit.hud(); }
   }
 
   /* ---------- doors ---------- */
   async function enter(id) {
-    const d = W.doors[id], w = thing(id === 'church' ? 'soosi' : 'ileiwe'), x = d.at.x, z = d.at.z; kit.mode = 'busy'; kit.goal = null; fetchRoom(id);
+    const d = W.doors[id], [word, , , hello] = PLACE[id], w = thing(word), x = d.at.x, z = d.at.z; kit.mode = 'busy'; kit.goal = null; fetchRoom(id);
     view.wantPos.set(x, 2.9, z + 7.8); view.wantLook.set(x, 1.9, z); await stroll([V(x, 0, z + 1.9)]); await turn(kit.me, Math.PI, 0.2);
-    sfx.door(); swing(d.doors, 1); learn(id === 'church' ? 'soosi' : 'ileiwe', w); label(w, V(x, 2.35, z + 1.5), 2.6); speak(w); await wait(1.1);
+    sfx.door(); swing(d.doors, 1); learn(word, w); label(w, V(x, 2.35, z + 1.5), 2.6); speak(w); await wait(1.1);
     view.wantPos.set(x, 2.3, z + 4.4); view.wantLook.set(x, 1.5, z - 1.5); await stroll([V(x, 0, z - 1.5)], 2.3);
     await fade(() => { const R = (room = built[id] ||= setUp[id]()); W.street.visible = false; R.g.visible = true; kit.uniform(id === 'school'); kit.here = R; kit.me.position.set(0, 0, 9.4); kit.me.rotation.y = Math.PI; swing(d.doors, 0); R.doors.set(1); swings.set(R.doors, { k: 1, want: 1 }); setTune(id); kit.follow(); kit.hud(); });
-    await stroll([room.inside], 2.6); (room.grace || room.bello).wave = 1; const hi = tell(id === 'church' ? 'grace-hello' : 'bello-hello', ['OK']); await Promise.race([hi, heard(1.5)]); shut(); (room.grace || room.bello).wave = 0; kit.mode = 'walk';
+    await stroll([room.inside], 2.6); room.host.wave = 1; const hi = tell(hello, ['OK']); await Promise.race([hi, heard(1.5)]); shut(); room.host.wave = 0; kit.mode = 'walk';
   }
   async function leave() {
     const id = room.id, d = W.doors[id]; kit.mode = 'busy'; kit.goal = null; await stroll([V(0, 0, 6.6)]); sfx.door();
@@ -58,7 +63,7 @@ export function places(kit) {
     await fade(() => { built.school && FRIENDS.forEach(f => { const p = built.school.friends[f.id]; p.tagged?.gone(); p.tagged = null; }); room.g.visible = false; room = null; d.doors.set(1); W.street.visible = true; kit.uniform(false); kit.here = kit.street; kit.me.position.set(d.at.x, 0.1, d.at.z - 1.2); kit.me.rotation.y = 0; swings.set(d.doors, { k: 1, want: 1 }); setTune('street'); kit.follow(); kit.hud(); });
     await stroll([V(d.at.x, 0.1, d.at.z + 1.9)], 2.4); sfx.door(); swing(d.doors, 0); if (built.church) built.church.grace.wave = 0; kit.mode = 'walk';
   }
-  const doorSpots = ['church', 'school'].map(id => { const d = W.doors[id]; return { id, name: id === 'church' ? 'Church' : 'School', label: `Go into the ${id}`, at: d.at, stand: V(d.at.x, 0, d.at.z + 1.5), r: 1.5, act: () => enter(id) }; });
+  const doorSpots = Object.keys(PLACE).filter(id => W.doors[id]).map(id => { const d = W.doors[id]; return { id, name: PLACE[id][1], label: PLACE[id][2], at: d.at, stand: V(d.at.x, 0, d.at.z + 1.5), r: 1.5, act: () => enter(id) }; });
 
   /* ---------- sitting down ---------- */
   let seat = null; const lane = s => (room.id === 'church' ? [V(0, 0, s.z - 0.72), V(s.x, 0, s.z - 0.72)] : [V(s.x - 1.65 < -5.4 ? -1.65 : s.x - 1.65, 0, s.z + 0.1), V(s.x - 0.5, 0, s.z + 0.1)]);
@@ -238,36 +243,45 @@ export function places(kit) {
   const cast = R => { R.people.forEach(p => { p.home = { at: p.position.clone(), ry: p.rotation.y, size: p.scale.x }; }); };
   const setUp = {
     church() {
-      const R = churchRoom(); scene.add(R.g); cast(R); Object.assign(faces, portraits({ grace: R.grace }));
+      const R = churchRoom(); R.host = R.grace; scene.add(R.g); cast(R); Object.assign(faces, portraits({ grace: R.grace }));
       R.spots = [{ name: 'Aunty Grace', label: 'Sit down for a story', at: R.grace.position, stand: V(-2.4, 0, -3.3), r: 1.5, hit: [R.grace], act: () => sitDown() }, { name: 'Music', label: 'Play music', at: R.keys.position, stand: V(3.7, 0, -3.3), r: 1.5, hit: [R.keys, ...R.drums], act: music }];
       return R;
     },
     school() {
-      const R = schoolRoom(); scene.add(R.g); cast(R); Object.assign(faces, portraits({ bello: R.bello, ...R.friends }));
+      const R = schoolRoom(); R.host = R.bello; scene.add(R.g); cast(R); Object.assign(faces, portraits({ bello: R.bello, ...R.friends }));
       R.spots = [...FRIENDS.map(f => { const p = R.friends[f.id], a = p.rotation.y; return { name: f.name, at: p.position, stand: V(p.position.x + Math.sin(a) * 1.15, 0, p.position.z + Math.cos(a) * 1.15), r: 1.35, hit: [p], act: () => meet(f), friend: f }; }), { name: 'Mrs Bello', label: 'Start a lesson', at: R.bello.position, stand: V(-3, 0, -4.8), r: 1.4, hit: [R.bello], act: () => sitDown() }];
       const z = R.spots[2]; z.stand.set(2.35, 0, 1.35); // the table is in front of Zainab, so stand beside her
       const c = R.spots[3]; c.stand.set(-3.9, 0, 1.4); return R;
     },
+    snow() {
+      const R = snowRoom(save), at = (name, label, o, x, z, icon, act, hit) => ({ name, label, at: o, stand: V(x, 0, z), r: 1.3, hit, icon, act }); scene.add(R.g); cast(R); Object.assign(faces, portraits({ noel: R.santa }));
+      R.spots = [at('Father Christmas', 'Talk to Father Christmas', R.santa.position, -0.85, -3.55, ICON.gift, () => play.father(), [R.santa]), at('Snowman', 'Build a snowman', R.manAt, -4.3, 0.9, ICON.man, () => play.man()), at('Snowballs', 'Throw snowballs', V(6.7, 0, -1.6), 4.75, 1.15, ICON.ball, () => play.balls(), [R.tins]), at('Bells', 'Play the bells', V(4.1, 0, -4.7), 2.2, -2.2, ICON.bell, () => play.bells(), R.bells)];
+      R.touch = [[R.tree, 'irawo'], [R.pile, 'ebun']]; return R;
+    },
   };
   async function sitDown(s = freeSeat(room.id === 'church' ? V(-1.75, 0, -1.5) : V(0, 0, -2.2))) { await sitOn(s); await (room.id === 'church' ? bible() : lesson()); }
   const goTo = s => () => { if (kit.mode !== 'walk') return; sfx.tap(); kit.goal = s.stand.clone(); kit.visit = s; };
+  const play = snowPlay({ kit, sfx, setTune, activity, tell, quick, heard, tapOne, tween, turn, above, count, any, room: () => room });
   const outSpot = { name: 'Outside', label: 'Go outside', stand: V(0, 0, 6.9), at: V(0, 0, 8), r: 1.1, act: leave };
 
   return {
-    enter, leave, doorSpots, built, get room() { return room; }, get stage() { return stage; }, covers, cover, sitDown, activity, GAMES, meet, FRIENDS, get seek() { return seek; },
+    enter, leave, doorSpots, built, play, get room() { return room; }, get stage() { return stage; }, covers, cover, sitDown, activity, GAMES, meet, FRIENDS, get seek() { return seek; },
     spots: () => (!room || seek || room.busy ? [] : [...room.spots, outSpot]),
     chips() {
       if (stopNow) return [{ text: 'Stop', icon: ICON.stop, act: () => { sfx.tap(); stopNow?.(); } }]; const go = s => ({ text: s.name, act: goTo(s) });
+      if (room.id === 'snow') return [...room.spots.map(s => ({ ...go(s), icon: s.icon, on: s.name === 'Father Christmas' && play.owed() })), { ...go(outSpot), icon: ICON.out }];
       return room.id === 'church' ? [{ text: 'Bible story', icon: ICON.seat, act: () => kit.mode === 'walk' && sitDown() }, { ...go(room.spots[1]), icon: ICON.music }, { ...go(outSpot), icon: ICON.out }] : [...FRIENDS.map((f, i) => ({ ...go(room.spots[i]), icon: ICON.friend, yo: 1 })), { text: 'Lesson', icon: ICON.board, act: () => kit.mode === 'walk' && sitDown() }, { ...go(outSpot), icon: ICON.out }];
     },
     // A tap on a free seat: she goes and sits there.
-    tap(ray) { if (seek) return false; const h = ray.intersectObject(room.g, true)[0]; if (!h || h.point.y < 0.25 || h.point.y > 1.25) return false; const s = freeSeat(h.point); if (Math.hypot(s.x - h.point.x, s.z - h.point.z) > 0.85) return false; sfx.tap(); sitDown(s); return true; },
+    tap(ray) {
+      if (seek) return false; for (const [o, id] of room.touch || []) { const h = ray.intersectObject(o, true)[0]; if (h) { const w = thing(id); learn(id, w); label(w, id === 'irawo' ? above(o)() : h.point.clone().setY(h.point.y + 0.4), 2.4); speak(w); sfx.good(); return true; } }
+      if (room.man && ray.intersectObject(room.man, true)[0]) { goTo(room.spots[1])(); return true; } if (!room.seats.length) return false; const h = ray.intersectObject(room.g, true)[0]; if (!h || h.point.y < 0.25 || h.point.y > 1.25) return false; const s = freeSeat(h.point); if (Math.hypot(s.x - h.point.x, s.z - h.point.z) > 0.85) return false; sfx.tap(); sitDown(s); return true; },
     step(dt, t) {
       clock = t; for (const w of tweens.splice(0)) { w.t += dt; const u = Math.min(1, w.t / w.secs); w.fn(u, dt, t); if (u < 1) tweens.push(w); else w.r(); }
       for (const [d, s] of swings) { if (Math.abs(s.want - s.k) > 0.002) { s.k += (s.want - s.k) * Math.min(1, dt * 4.5); d.set(s.k); } }
-      if (!room) return; const me = kit.me.position, near = me.z > 5.75; swing(room.doors, near ? 1 : 0); room.doors.g.visible = near; // the frame would stand between her and the camera if (near !== room.near) { if (room.near !== undefined && kit.mode === 'walk') sfx.door(); room.near = near; }
+      if (!room) return; const me = kit.me.position, near = me.z > 5.75; swing(room.doors, near ? 1 : 0); room.doors.g.visible = near; /* the frame would stand between her and the camera */ if (near !== room.near) { if (room.near !== undefined && kit.mode === 'walk') sfx.door(); room.near = near; }
       if (kit.mode === 'walk' && !seek && me.z > 7.35) leave();
-      if (seek) seeking(dt, t); room.people.forEach((p, i) => p.pose(t + (p.beat ?? i * 1.1), p.walk || 0, p.wave || 0)); stage?.step(dt, t);
+      if (seek) seeking(dt, t); room.people.forEach((p, i) => p.pose(t + (p.beat ?? i * 1.1), p.walk || 0, p.wave || 0)); stage?.step(dt, t); room.step?.(dt, t);
       if (room.id === 'school') for (const f of FRIENDS) { const p = room.friends[f.id]; if (!p.tagged) nameTag(f); p.tagged.off = kit.mode !== 'walk' || !!seek?.left.includes(p); }
       if (kit.tapping && !kit.tapping.calm) kit.tapping.list.forEach((o, i) => { const y = (o.rest ??= o.position.y); o.position.y = y + Math.abs(Math.sin(t * 4.2 + i * 0.7)) * 0.13; });
     },

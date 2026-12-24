@@ -1,6 +1,8 @@
 // The street itself: ground, houses, sky, string lights, traffic, people and fireworks.
 import * as T from '../lib/three.module.js';
 import { mesh, box, ball, tube, mat, bake, canvasTex, sign, ankara, person, vehicle, shadeTree, palms, goat, house, food, frontage } from './models.js';
+import { snowFront, xmasTree } from './snow.js';
+import { season } from './christmas.js';
 import { FOODS } from './words.js';
 
 const C = c => new T.Color(c);
@@ -45,19 +47,19 @@ export function buildWorld(scene) {
   for (let i = 0; i < 7; i++) flat(0.55, 6.2, '#f6efe2', -2.4 + i * 0.95, 0.02, 0).castShadow = false;
 
   /* houses and skyline */
-  W.houses = [
+  W.festive = season(); W.houses = [
     { w: 7, h: 5.8, wall: '#f2a65a', trim: '#fff3df', roof: '#b4513a', name: 'TAILOR', bg: '#7b2d5c', fg: '#ffe9f2' },
     { w: 8, door: 'church' },
     { w: 7, h: 5.8, wall: '#ef7f6d', trim: '#ffeede', roof: '#a8472f', name: 'BUKA', bg: '#ffd23c', fg: '#17130f' },
     { w: 8.4, h: 8.7, wall: '#ffd36b', trim: '#ffffff', roof: '#b4513a', balcony: 1, name: 'ILÉ AYÒ', bg: '#1f6f54', fg: '#fff6d8' },
     { w: 7, h: 5.8, wall: '#8bb6e0', trim: '#ffffff', roof: 'flat', tank: 1, name: 'BARBER', bg: '#d8322c', fg: '#ffffff' },
-    { w: 8, h: 8.7, wall: '#f4c3b2', trim: '#fff8ee', roof: '#9d4630', balcony: 1 },
+    { w: 8, door: 'snow' },
     { w: 9, door: 'school' },
     { w: 8, h: 8.7, wall: '#e8965a', trim: '#fff1dd', roof: 'flat', tank: 1, balcony: 1 },
   ];
   let x = -31.5; const glows = []; W.doors = {};
   W.houses.forEach((o, i) => {
-    if (o.door) { const g = frontage(o.door); g.position.set(x + o.w / 2, 0.02, -8.6); street.add(g); glows.push(g.glow); if (g.glow2 !== g.glow) glows.push(g.glow2); W.doors[o.door] = { id: o.door, g, at: g.position.clone(), doors: g.doors }; x += o.w + 0.55; return; }
+    if (o.door) { const g = o.door === 'snow' ? snowFront(W.festive) : frontage(o.door); if (g.santa) W.santa = g.santa; g.position.set(x + o.w / 2, 0.02, -8.6); street.add(g); glows.push(g.glow); if (g.glow2 !== g.glow) glows.push(g.glow2); W.doors[o.door] = { id: o.door, g, at: g.position.clone(), doors: g.doors }; x += o.w + 0.55; return; }
     const g = house(o, i + 1); g.position.set(x + o.w / 2, 0, -8.6); street.add(g); glows.push(g.glow); g.userData.word = 'ile'; g.userData.lift = o.h * 0.6; W.words.push(g); x += o.w + 0.55; });
   const far = new T.Group(); street.add(far);
   for (let i = 0; i < 34; i++) { const h = 11 + ((i * 7919) % 17), w = 4 + (i * 31) % 5; box(w, h, 4, ['#c9a7a0', '#b99aa6', '#d2b19d'][i % 3], -78 + i * 4.8, h / 2, -40 - (i % 4) * 7, far).castShadow = false; }
@@ -70,6 +72,7 @@ export function buildWorld(scene) {
   const tufts = new T.Group(); street.add(tufts);
   for (let i = 0; i < 44; i++) { const a = i * 2.4, r = 0.35 + (i % 9) / 14, px = 6 + Math.cos(a) * r * 14.5, pz = 11.6 + Math.sin(a) * r * 6; if (Math.hypot(px - 8, pz - 10.4) < 2.6) continue; ball(0.05, '#4f9a45', px, 0.12, pz, tufts); ball(0.085, ['#ff5d73', '#ffffff', '#ffb02e', '#c86bd8'][i % 4], px, 0.22, pz, tufts); }
   bake(tufts);
+  if (W.festive) { W.xmas = xmasTree(0.95); W.xmas.position.set(-7, 0, 8.4); street.add(W.xmas); solid(-7, 8.4, 1.5); }
 
   /* market stall */
   const stall = new T.Group(); stall.position.set(MAMA.x, 0, MAMA.z); street.add(stall); W.stall = stall;
@@ -122,7 +125,7 @@ export function buildWorld(scene) {
   const bulbs = [], poles = new T.Group(); street.add(poles);
   const wire = new T.LineBasicMaterial({ color: '#3a2f3a' }), col = ['#ffd23c', '#ff4d6a', '#4fe08a', '#5ec3ff', '#ff9a3c'].map(C);
   const strand = (a, b, n, sag, k) => { const pts = []; for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2), p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; pts.push(p); if (i % 2) bulbs.push({ p: p.clone().setY(p.y - 0.11), k, c: col[bulbs.length % 5], s: Math.random() * 7 }); } street.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), wire)); };
-  const V = (a, b, c) => new T.Vector3(a, b, c), px = [-28, -23.6, -14, -4.6, 3.4, 12.6, 18, 27.6], group = v => (v < -4.7 ? 0 : v < 12 ? 1 : 2);
+  const V = (a, b, c) => new T.Vector3(a, b, c), px = [-28, -23.6, -14, -4.6, 3.4, 8.4, 18, 27.6], group = v => (v < -4.7 ? 0 : v < 12 ? 1 : 2);
   px.forEach((p, i) => {
     for (const z of [-3.75, 5.2]) { tube(0.06, 0.08, 5.6, '#7d5a44', p, 2.8, z, poles, 10); ball(0.12, '#ffd23c', p, 5.65, z, poles); solid(p, z, 0.18); }
     strand(V(p, 5.5, -3.75), V(p, 5.5, 5.2), 13, 1.1, group(p));
@@ -148,7 +151,7 @@ export function buildWorld(scene) {
   let twinkle = 0;
   W.update = (dt, t, focus, me, still, noon) => { // the puzzle always gets clear daylight
     W.tods += Math.min(1, dt * 0.55) * ((W.force ?? W.lit.reduce((a, b) => a + (b ? 1 : 0), 0)) - W.tods); // the settings can hold the sky at one time of day
-    const tod = noon ? 0 : W.tods, i = Math.min(2, tod | 0), f = tod - i, A = DAY[i], B = DAY[i + 1]; W.night = T.MathUtils.smoothstep(tod, 1.2, 2.9);
+    const tod = noon ? W.indoors || 0 : W.tods, i = Math.min(2, tod | 0), f = tod - i, A = DAY[i], B = DAY[i + 1]; W.night = T.MathUtils.smoothstep(tod, 1.2, 2.9);
     mix(A, B, f, 'top', skyMat.uniforms.top.value); mix(A, B, f, 'low', skyMat.uniforms.low.value); scene.fog.color.copy(skyMat.uniforms.low.value);
     sun.color.copy(mix(A, B, f, 'sun', cur.sun)); sun.intensity = T.MathUtils.lerp(A.si, B.si, f); hemi.color.copy(mix(A, B, f, 'sky', cur.sky)); hemi.groundColor.copy(mix(A, B, f, 'gnd', cur.gnd)); hemi.intensity = T.MathUtils.lerp(A.hi, B.hi, f);
     mix(A, B, f, 'at', cur.at); sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(cur.at, 1.5);
@@ -170,7 +173,7 @@ export function buildWorld(scene) {
     for (const p of W.walkers) { const u = p.userData; const near = Math.hypot(me.x - p.position.x, me.z - p.position.z) < 1.5; u.sp = (u.sp ?? 1) + ((near ? 0 : 1) - (u.sp ?? 1)) * Math.min(1, dt * 5); p.position.x += u.v * u.sp * dt; if (p.position.x * Math.sign(u.v) > 32) p.position.x *= -1; p.pose(t * 0.75 + u.z, u.sp * 0.7); }
     const go = W.goat, gu = go.userData, dx = gu.to.x - go.position.x, dz = gu.to.z - go.position.z, dd = Math.hypot(dx, dz);
     if (dd > 0.1) { go.position.x += dx / dd * dt * 0.7; go.position.z += dz / dd * dt * 0.7; go.rotation.y = Math.atan2(dx, dz); go.position.y = Math.abs(Math.sin(t * 9)) * 0.05; } else if ((gu.rest -= dt) < 0) { gu.rest = 3 + Math.random() * 5; gu.to.set(-1 + Math.random() * 5, 0, 7.5 + Math.random() * 4); }
-    W.mama.pose(t, 0, W.mama.wave || 0); W.baba.pose(t + 2, 0, W.baba.wave || 0); W.bisi.pose(t + 4, 0, W.bisi.wave || 0);
+    W.mama.pose(t, 0, W.mama.wave || 0); W.baba.pose(t + 2, 0, W.baba.wave || 0); W.bisi.pose(t + 4, 0, W.bisi.wave || 0); W.santa?.pose(t + 1, 0, 1); W.xmas?.shine(dt, t);
     for (let n = 0; n < FN; n++) { const s = sparks[n]; if (s.life <= 0) continue; s.life -= dt; s.vy -= 2.6 * dt; const k = 1 - 0.9 * dt; s.vx *= k; s.vy *= k; s.vz *= k; fp[n * 3] += s.vx * dt; fp[n * 3 + 1] += s.vy * dt; fp[n * 3 + 2] += s.vz * dt; const b = Math.max(0, Math.min(1, s.life)); fc.set([s.c.r * b, s.c.g * b, s.c.b * b], n * 3); if (s.life <= 0) fp[n * 3 + 1] = -999; }
     fire.geometry.attributes.position.needsUpdate = fire.geometry.attributes.color.needsUpdate = true;
   };

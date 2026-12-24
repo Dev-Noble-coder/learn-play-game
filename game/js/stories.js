@@ -1,4 +1,4 @@
-// The church: every word Aunty Grace says, the six Bible stories, and the verses. All in English.
+// The church: every word Aunty Grace says, the Bible stories, and the verses. All in English.
 // The verses are word for word from the World English Bible, British Edition, which is free for anyone to use.
 // After changing a line, run "Make voices.cmd" so that its voice changes too.
 export const CHURCH = {
@@ -56,6 +56,27 @@ export const CHURCH = {
   'grace-storm-4': 'And the wind and the waves became quiet. We can talk to Jesus when we are afraid.',
   'grace-storm-q': 'What did Jesus say to the storm?',
   'grace-storm-v': 'Even the wind and the sea obey him.',
+
+  'grace-son-1': 'A son asked his father for a lot of money. Then he left home, went far away, and spent it all.',
+  'grace-son-2': 'Soon he had nothing to eat. He had to feed the pigs, and even their food looked good! Tap the pigs.',
+  'grace-son-3': 'So he went home to say sorry. His father saw him from far away. Tap the father to run to him!',
+  'grace-son-4': 'His father hugged him and gave him a big party. That is grace: love that we do not have to earn.',
+  'grace-son-q': 'What did the father do when his son came home?',
+  'grace-son-v': 'For by grace you have been saved through faith.',
+
+  'grace-peter-1': 'One night, the friends of Jesus were out in a boat. They saw someone walking on the water!',
+  'grace-peter-2': 'It was Jesus! He said to Peter: Come! Tap Peter to help him step out of the boat.',
+  'grace-peter-3': 'But Peter looked at the big waves. He was afraid, and he began to sink. Tap Jesus to catch him!',
+  'grace-peter-4': 'Jesus took his hand and kept him safe. We can trust Jesus, even when we are afraid.',
+  'grace-peter-q': 'What happened when Peter began to sink?',
+  'grace-peter-v': 'Trust in the Lord with all your heart.',
+
+  'grace-alive-1': 'Jesus loved us so much that He gave His life for us on a cross. His friends were very sad.',
+  'grace-alive-2': 'They laid Him in a cave, and closed it with a big stone. On the third day, something wonderful happened. Tap the stone!',
+  'grace-alive-3': 'The cave was empty! An angel said: He is not here, for He has risen!',
+  'grace-alive-4': 'Jesus is alive! He forgives us, He gives us new life, and He is always with us.',
+  'grace-alive-q': 'Why were the friends of Jesus so happy?',
+  'grace-alive-v': 'For God so loved the world, that he gave his only born Son.',
 };
 
 // The first answer of each question is the right one; the game mixes them up. Tiles are the pieces of the verse she puts in order.
@@ -66,4 +87,7 @@ export const STORIES = [
   { id: 'jesus', name: 'Baby Jesus', from: 'Luke 2 and Matthew 2', beats: 4, answers: ['In a manger', 'In a palace', 'In a boat'], ref: 'Luke 2:11', tiles: ['For there is born', 'to you today,', "in David's city,", 'a Saviour,', 'who is', 'Christ the Lord.'] },
   { id: 'bread', name: 'Five loaves and two fish', from: 'John 6', beats: 4, answers: ['He shared it', 'He hid it', 'He sold it'], ref: 'Acts 20:35', tiles: ['It is', 'more blessed', 'to give', 'than', 'to receive.'] },
   { id: 'storm', name: 'Jesus calms the storm', from: 'Mark 4', beats: 4, answers: ['Peace! Be still!', 'Go away!', 'Good morning!'], ref: 'Mark 4:41', tiles: ['Even', 'the wind', 'and', 'the sea', 'obey', 'him.'] },
+  { id: 'son', name: 'The son who came home', from: 'Luke 15', beats: 4, answers: ['He hugged him', 'He sent him away', 'He hid from him'], ref: 'Ephesians 2:8', tiles: ['For by grace', 'you have', 'been saved', 'through', 'faith.'] },
+  { id: 'peter', name: 'Peter walks on the water', from: 'Matthew 14', beats: 4, answers: ['Jesus caught him', 'He swam away', 'A fish helped him'], ref: 'Proverbs 3:5', tiles: ['Trust', 'in the Lord', 'with all', 'your', 'heart.'] },
+  { id: 'alive', name: 'Jesus is alive', from: 'Matthew 27 and 28', beats: 4, answers: ['Jesus is alive', 'They found gold', 'It was raining'], ref: 'John 3:16', tiles: ['For God', 'so loved', 'the world,', 'that he gave', 'his only born', 'Son.'] },
 ];

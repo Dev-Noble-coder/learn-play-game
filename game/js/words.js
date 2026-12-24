@@ -22,6 +22,12 @@ export const THINGS = {
   soosi:  { yo: 'ṣọ́ọ̀ṣì', en: 'church' },
   ileiwe: { yo: 'ilé ìwé', en: 'school' },
   ore:    { yo: 'ọ̀rẹ́', en: 'friend' },
+  keresimesi: { yo: 'Kérésìmesì', en: 'Christmas' },
+  ebun:   { yo: 'ẹ̀bùn', en: 'gift' },
+  yinyin: { yo: 'yìnyín', en: 'snow' },
+  irawo:  { yo: 'ìràwọ̀', en: 'star' },
+  agogo:  { yo: 'agogo', en: 'bell' },
+  aworan: { yo: 'àwòrán', en: 'picture' },
 };
 export const NUMBERS = ['ọ̀kan', 'èjì', 'ẹ̀ta', 'ẹ̀rin', 'àrún', 'ẹ̀fà', 'èje', 'ẹ̀jọ', 'ẹ̀sán', 'ẹ̀wá', 'ọ̀kànlá', 'èjìlá'];
 export const SAY = {
@@ -35,6 +41,7 @@ export const SAY = {
   letsgo:    { yo: 'Ó yá!', en: "Let's go!" },
   work:      { yo: 'Ẹ kú iṣẹ́', en: 'Well done for your hard work' },
   holiday:   { yo: 'Ẹ kú ọdún!', en: 'Happy celebrations!' },
+  xmas:      { yo: 'Ẹ kú ọdún Kérésìmesì!', en: 'Merry Christmas!' },
   look:      { yo: 'Wò ó!', en: 'Look!' },
   yourturn:  { yo: 'Ó kàn ẹ́!', en: 'It is your turn!' },
   myturn:    { yo: 'Ó kàn mí!', en: 'It is my turn!' },
@@ -66,7 +73,7 @@ export const VOICES = [
   { id: 'bisi', who: 'Officer Bísí', tip: 'Anyone with a cheerful voice', lines: lines('bisi', SAY, ['thanks', 'letsgo', 'welldone', 'help', 'bye']) },
   { id: 'agba', who: 'Màmá Àgbà', tip: 'Best for grandma. She phones to check on her', lines: lines('agba', SAY, ['howare', 'eaten', 'good', 'eat', 'bye']) },
   { id: 'kemi', who: 'Kẹ́mi, her friend', tip: 'Best for a cousin or a friend her age', lines: lines('kemi', SAY, ['name', 'play', 'redcar', 'whitecar', 'welldone', 'bye']) },
-  { id: 'street', who: 'Greetings and replies', tip: 'Anyone. She will copy these', lines: [...lines('street', SAY, ['afternoon', 'evening', 'night', 'ma', 'sa', 'work', 'holiday', 'fine', 'yes', 'no', 'myname', 'bye']), ...lines('street', THINGS, Object.keys(THINGS))] },
+  { id: 'street', who: 'Greetings and replies', tip: 'Anyone. She will copy these', lines: [...lines('street', SAY, ['afternoon', 'evening', 'night', 'ma', 'sa', 'work', 'holiday', 'xmas', 'fine', 'yes', 'no', 'myname', 'bye']), ...lines('street', THINGS, Object.keys(THINGS))] },
 ];
 
 // How an English line is said when it should not be read exactly as it is written above.
